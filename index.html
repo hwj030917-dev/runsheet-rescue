@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Run Sheet Rescue — 지연이 생겨도 무너지지 않는 행사 큐시트</title>
+<title>Run Sheet Rescue — a run sheet that survives the delay</title>
 <style>
   :root{
     --bg:#0f1115; --panel:#171a21; --panel2:#1e222b; --line:#2a2f3a;
@@ -21,6 +21,7 @@
   header{
     display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--line);
     background:linear-gradient(180deg,rgba(23,26,33,.95),rgba(15,17,21,.6)); position:sticky;top:0;z-index:20;
+    flex-wrap:wrap;
   }
   .logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:800;color:#0f1115}
   h1{font-size:16px;margin:0;letter-spacing:-.2px}
@@ -30,7 +31,7 @@
   .btn:hover{border-color:#3a4150;background:#242936}
   .btn.primary{background:linear-gradient(135deg,#39c98a,#2f9be0);color:#08120d;border:0;font-weight:700}
   .btn.ghost{background:transparent}
-  main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0;min-height:calc(100vh - 60px)}
+  main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:calc(100vh - 60px)}
   .left{padding:18px 20px 40px;min-width:0}
   .right{border-left:1px solid var(--line);background:rgba(23,26,33,.7);padding:18px;display:flex;flex-direction:column;gap:16px}
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
@@ -97,6 +98,8 @@
   .footbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
   .prog{border-radius:999px;height:5px;background:#20242d;overflow:hidden}
   .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .lang{border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12px;color:var(--muted)}
+  .lang:hover{color:var(--text);border-color:#3d4657}
   @media (max-width:900px){ main{grid-template-columns:1fr} .right{border-left:0;border-top:1px solid var(--line)} .stats{grid-template-columns:repeat(2,1fr)} }
 </style>
 </head>
@@ -105,33 +108,34 @@
   <div class="logo">R</div>
   <div>
     <h1>Run Sheet Rescue</h1>
-    <div class="sub">지연이 생겨도 무너지지 않는 행사 큐시트 · 행사운영자를 위한 브라우저 도구</div>
+    <div class="sub" data-l="sub">지연이 생겨도 무너지지 않는 행사 큐시트</div>
   </div>
   <div class="grow"></div>
-  <button class="btn" id="btnAbout">이 도구는?</button>
-  <button class="btn" id="btnSample">샘플 프로그램</button>
-  <button class="btn" id="btnEdit">프로그램 편집</button>
-  <button class="btn" id="btnPrint">인쇄 / PDF</button>
-  <button class="btn primary" id="btnMonitor">현장 모니터</button>
+  <button class="lang" id="btnLang">EN</button>
+  <button class="btn" data-l="about" id="btnAbout">이 도구는?</button>
+  <button class="btn" data-l="sample" id="btnSample">샘플 프로그램</button>
+  <button class="btn" data-l="edit" id="btnEdit">프로그램 편집</button>
+  <button class="btn" data-l="print" id="btnPrint">인쇄 / PDF</button>
+  <button class="btn primary" data-l="monitor" id="btnMonitor">현장 모니터</button>
 </header>
 
 <main>
   <section class="left">
     <div class="stats">
-      <div class="stat"><div class="k">프로그램</div><div class="v" id="stName" style="font-size:14px">—</div></div>
-      <div class="stat" id="stDelayBox"><div class="k">현재 지연</div><div class="v" id="stDelay">0분</div></div>
-      <div class="stat"><div class="k">예상 종료</div><div class="v" id="stEnd">—</div></div>
-      <div class="stat"><div class="k">고정 시각 충돌</div><div class="v" id="stClash">0</div></div>
+      <div class="stat"><div class="k" data-l="kProg">프로그램</div><div class="v" id="stName" style="font-size:14px">—</div></div>
+      <div class="stat" id="stDelayBox"><div class="k" data-l="kDelay">현재 지연</div><div class="v" id="stDelay">0분</div></div>
+      <div class="stat"><div class="k" data-l="kEnd">예상 종료</div><div class="v" id="stEnd">—</div></div>
+      <div class="stat"><div class="k" data-l="kClash">고정 시각 충돌</div><div class="v" id="stClash">0</div></div>
     </div>
 
     <table>
       <thead>
         <tr>
-          <th style="width:96px">계획 → 실제</th>
-          <th>구간</th>
-          <th style="width:74px">길이</th>
-          <th style="width:96px">담당</th>
-          <th style="width:78px">유형</th>
+          <th style="width:104px" data-l="thTime">계획 → 실제</th>
+          <th data-l="thSeg">구간</th>
+          <th style="width:80px" data-l="thLen">길이</th>
+          <th style="width:104px" data-l="thOwner">담당</th>
+          <th style="width:84px" data-l="thType">유형</th>
           <th style="width:150px"></th>
         </tr>
       </thead>
@@ -139,40 +143,40 @@
     </table>
 
     <div class="footbar">
-      <span class="hint" id="tipLine">행을 눌러 구간을 선택한 뒤 오른쪽에서 지연을 기록하세요. 실제 시작을 누르면 툴이 뒤 구간을 다시 계산합니다.</span>
+      <span class="hint" data-l="tip">행을 눌러 구간을 선택한 뒤 오른쪽에서 지연을 기록하세요.</span>
     </div>
   </section>
 
   <aside class="right">
     <div class="card">
-      <h2>선택 구간</h2>
-      <div id="selBox"><span class="empty">아직 선택한 구간이 없습니다.</span></div>
+      <h2 data-l="cSel">선택 구간</h2>
+      <div id="selBox"><span class="empty" data-l="noneSel">아직 선택한 구간이 없습니다.</span></div>
     </div>
 
     <div class="card">
-      <h2>지연 기록</h2>
+      <h2 data-l="cDelay">지연 기록</h2>
       <div class="delays">
-        <button class="btn" data-add="1">+1분</button>
-        <button class="btn" data-add="3">+3분</button>
-        <button class="btn" data-add="5">+5분</button>
+        <button class="btn" data-add="1">+1</button>
+        <button class="btn" data-add="3">+3</button>
+        <button class="btn" data-add="5">+5</button>
       </div>
       <div style="display:flex;gap:8px;margin-top:8px">
-        <button class="btn ghost" id="btnOnTime" style="flex:1">정시 진행</button>
-        <button class="btn ghost" id="btnUndo" style="flex:1">되돌리기</button>
+        <button class="btn ghost" data-l="onTime" id="btnOnTime" style="flex:1">정시 진행</button>
+        <button class="btn ghost" data-l="undo" id="btnUndo" style="flex:1">되돌리기</button>
       </div>
-      <div class="hint" style="margin-top:8px">지연은 ‘실제 시작 시각’이 계획보다 늦어진 만큼 잡히고, 남은 구간이 그만큼 밀립니다. 고정 시각이 있으면 그 앞에서 여유가 흡수합니다.</div>
+      <div class="hint" style="margin-top:8px" data-l="delayHint">지연은 ‘실제 시작 시각’이 계획보다 늦어진 만큼 잡히고, 남은 구간이 그만큼 밀립니다.</div>
     </div>
 
     <div class="card" style="flex:1">
-      <h2>만회 제안</h2>
-      <div id="suggestBox"><span class="empty">지연이 없으면 제안할 것도 없습니다. 지금은 계획대로입니다.</span></div>
+      <h2 data-l="cFix">만회 제안</h2>
+      <div id="suggestBox"></div>
     </div>
 
     <div class="card">
-      <h2>표시</h2>
+      <h2 data-l="cView">표시</h2>
       <div class="sw" style="justify-content:space-between">
-        <span>지금 시각 기준 진행률</span>
-        <button class="switch on" id="swClock" aria-label="시계 표시"></button>
+        <span data-l="clockToggle">지금 시각 기준 진행률</span>
+        <button class="switch on" id="swClock" aria-label="clock"></button>
       </div>
       <div class="prog" style="margin-top:10px"><i id="progBar" style="width:0%"></i></div>
       <div class="hint" id="clockLine" style="margin-top:6px">—</div>
@@ -180,31 +184,25 @@
   </aside>
 </main>
 
-<!-- 편집 모달 -->
 <div class="modal" id="modalEdit">
   <div class="sheet">
-    <h3>프로그램 편집</h3>
-    <div class="hint" style="margin-bottom:12px">
-      한 줄에 한 구간. <b>시작 제목 길이</b> 순서로 적으면 됩니다. 예) <span class="kbd">09:30 개회식 10</span> ·
-      <span class="kbd">10:00 기조강연 30 고정</span> · <span class="kbd">13:00 점심 50 휴식</span><br>
-      끝에 <b>고정</b>을 붙이면 그 구간은 정해진 시각에 반드시 시작합니다(키노트·중계·셔틀). <b>휴식</b>은 줄일 수 있는 구간으로 표시됩니다.
-    </div>
+    <h3 data-l="edTitle">프로그램 편집</h3>
+    <div class="hint" id="edHint" style="margin-bottom:12px"></div>
     <div class="grid2" style="margin-bottom:10px">
-      <div><label class="f">행사 이름</label><input type="text" id="edName"></div>
-      <div><label class="f">시작 시각</label><input type="time" id="edStart" value="09:00"></div>
+      <div><label class="f" data-l="edName">행사 이름</label><input type="text" id="edName"></div>
+      <div><label class="f" data-l="edStart">시작 시각</label><input type="time" id="edStart" value="09:00"></div>
     </div>
-    <label class="f">프로그램</label>
+    <label class="f" data-l="edProgram">프로그램</label>
     <textarea id="edText" spellcheck="false"></textarea>
     <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end">
-      <button class="btn" id="edCancel">취소</button>
-      <button class="btn primary" id="edSave">적용</button>
+      <button class="btn" data-l="cancel" id="edCancel">취소</button>
+      <button class="btn primary" data-l="apply" id="edSave">적용</button>
     </div>
   </div>
 </div>
 
-<!-- 현장 모니터 -->
 <div class="monitor" id="monitor">
-  <button class="btn ghost close" id="monClose">닫기 (Esc)</button>
+  <button class="btn ghost close" id="monClose" data-l="close">닫기 (Esc)</button>
   <div class="clock" id="monClock">--:--</div>
   <div class="now" id="monNow">지금 구간</div>
   <div class="t" id="monTitle">—</div>
@@ -213,15 +211,82 @@
 </div>
 
 <script>
-/* ---------- 유틸 ---------- */
+/* ---------------- 언어 ---------------- */
+const T = {
+  ko: {
+    sub:'지연이 생겨도 무너지지 않는 행사 큐시트',
+    about:'이 도구는?', sample:'샘플 프로그램', edit:'프로그램 편집', print:'인쇄 / PDF', monitor:'현장 모니터',
+    kProg:'프로그램', kDelay:'현재 지연', kEnd:'예상 종료', kClash:'고정 시각 충돌',
+    thTime:'계획 → 실제', thSeg:'구간', thLen:'길이', thOwner:'담당', thType:'유형',
+    tip:'행을 눌러 구간을 선택한 뒤 오른쪽에서 지연을 기록하세요. ‘시작’을 누르면 뒤 구간이 다시 계산됩니다.',
+    cSel:'선택 구간', cDelay:'지연 기록', cFix:'만회 제안', cView:'표시',
+    onTime:'정시 진행', undo:'되돌리기',
+    delayHint:'지연은 ‘실제 시작 시각’이 계획보다 늦어진 만큼 잡히고, 남은 구간이 그만큼 밀립니다. ‘고정’ 구간 앞 여유가 있으면 그만큼 흡수합니다.',
+    noneSel:'아직 선택한 구간이 없습니다.',
+    noFix:'지연이 없으면 제안할 것도 없습니다. 지금은 계획대로입니다.',
+    clockToggle:'지금 시각 기준 진행률',
+    start:'시작', restart:'재시작', end:'종료',
+    fixed:'고정', flex:'줄일 수 있음', live:'진행 중', clash:'고정 시각 충돌',
+    normal:'일반', flexType:'유연', wait:'대기',
+    plan:'계획', notStarted:'아직 시작 전', lateStart:'분 지연 시작', onTimeStart:'정시 시작', actual:'실제',
+    overrun:'지금', lateSuffix:'밀렸습니다. 남은 구간에서 이만큼 줄이면 정시 종료입니다.',
+    cutMax:'줄일 수 있는 구간 · 최대', ownerLbl:'담당',
+    noFlex:'줄일 수 있는 구간이 남아 있지 않습니다. 고정 시각 이후로 밀리는 것을 받아들이거나 진행 순서를 바꿔야 합니다.',
+    unres:'분은 남은 유연 구간으로 못 메웁니다.',
+    edTitle:'프로그램 편집', edName:'행사 이름', edStart:'시작 시각', edProgram:'프로그램',
+    cancel:'취소', apply:'적용', close:'닫기 (Esc)',
+    clockOff:'시계 표시 꺼짐 (발표 화면에는 시계를 띄우지 않습니다)',
+    nowAt:'지금', progRange:'프로그램', pctPoint:'% 지점',
+    nextLbl:'다음', lastSeg:'마지막 구간입니다', nowSeg:'지금 구간',
+    hh:'시간 ', mm:'분', min:'분', minShort:'분',
+    edHint:'한 줄에 한 구간: <b>시작 제목 길이</b>. 예) <span class="kbd">09:30 개회식 10</span> · <span class="kbd">10:00 기조강연 30 고정</span> · <span class="kbd">13:00 점심 50 휴식</span><br>끝에 <b>고정</b>을 붙이면 정해진 시각에 못 박히고, <b>휴식</b>은 줄일 수 있는 구간이 됩니다.',
+    monNextPrefix:'다음', monOwner:'담당',
+    sampleName:'2026 도시데이터 포럼 (연습용 프로그램)'
+  },
+  en: {
+    sub:'A run sheet that survives the delay',
+    about:'What is this?', sample:'Sample programme', edit:'Edit programme', print:'Print / PDF', monitor:'Stage monitor',
+    kProg:'Programme', kDelay:'Current delay', kEnd:'Projected end', kClash:'Anchor collisions',
+    thTime:'Plan → actual', thSeg:'Segment', thLen:'Length', thOwner:'Owner', thType:'Type',
+    tip:'Pick a segment, then log the delay on the right. Press start and everything downstream is recomputed.',
+    cSel:'Selected segment', cDelay:'Log a delay', cFix:'Recovery plan', cView:'Display',
+    onTime:'Back on time', undo:'Undo',
+    delayHint:'Delay is measured from the real start time and pushes every remaining segment. Slack before an anchor absorbs it.',
+    noneSel:'No segment selected yet.',
+    noFix:'No delay, nothing to fix. The day is still running to plan.',
+    clockToggle:'Progress against the clock',
+    start:'Start', restart:'Re-start', end:'End',
+    fixed:'Anchor', flex:'Flexible', live:'Live', clash:'Anchor collision',
+    normal:'Standard', flexType:'Flexible', wait:'Wait',
+    plan:'plan', notStarted:'not started', lateStart:'min late', onTimeStart:'on time', actual:'actual',
+    overrun:'Running', lateSuffix:'late. Give back these minutes and the day ends on time.',
+    cutMax:'Flexible segment · up to', ownerLbl:'Owner',
+    noFlex:'No flexible segments left. Either accept the overrun past the anchor or reorder the programme.',
+    unres:'min cannot be recovered from the remaining flexible segments.',
+    edTitle:'Edit programme', edName:'Event name', edStart:'Start time', edProgram:'Programme',
+    cancel:'Cancel', apply:'Apply', close:'Close (Esc)',
+    clockOff:'Clock hidden (the stage screen shows no clock)',
+    nowAt:'Now', progRange:'programme', pctPoint:'% through',
+    nextLbl:'Next', lastSeg:'Last segment', nowSeg:'NOW',
+    hh:'h ', mm:'m', min:' min', minShort:' min',
+    edHint:'One segment per line: <b>start title length</b>. e.g. <span class="kbd">09:30 Opening 10</span> · <span class="kbd">10:00 Keynote 30 anchor</span> · <span class="kbd">13:00 Lunch 50 break</span><br>End with <b>anchor</b> to pin a fixed start time, <b>break</b> to mark a segment that can give minutes back.',
+    monNextPrefix:'Next', monOwner:'Owner',
+    sampleName:'City Data Forum 2026 (sample programme)'
+  }
+};
+let lang = (navigator.language || '').toLowerCase().startsWith('ko') ? 'ko' : 'en';
+const t = k => (T[lang][k] ?? T.ko[k] ?? k);
+
+/* ---------------- 유틸 ---------------- */
 const $ = s => document.querySelector(s);
 const pad = n => String(n).padStart(2,'0');
 const toMin = hhmm => { const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm||''); return m ? (+m[1])*60 + (+m[2]) : null; };
 const hhmm = min => { const m = Math.round(min); return pad(Math.floor(((m%1440)+1440)%1440/60)) + ':' + pad(((m%60)+60)%60); };
-const span = (a,b) => { const m = Math.max(0, Math.round(b-a)); return m>=60 ? `${Math.floor(m/60)}시간 ${m%60?m%60+'분':''}`.trim() : `${m}분`; };
+const span = (m0) => { const m = Math.max(0, Math.round(m0)); return m>=60 ? `${Math.floor(m/60)}${t('hh')}${m%60?m%60+t('mm'):''}`.trim() : `${m}${t('min')}`; };
 
-/* ---------- 상태 ---------- */
-const SAMPLE = `09:00 등록·환영 데스크 오픈 40 휴식
+/* ---------------- 샘플 ---------------- */
+const SAMPLE = {
+  ko: { name:'2026 도시데이터 포럼 (연습용 프로그램)', start:'09:00', text:`09:00 등록·환영 데스크 오픈 40 휴식
 09:40 개회식 · 사회자 인사 10
 09:50 축사 (총장) 8 고정
 09:58 오프닝 영상 4
@@ -237,73 +302,73 @@ const SAMPLE = `09:00 등록·환영 데스크 오픈 40 휴식
 14:22 이동 · 좌석 재배치 10 휴식
 14:32 워크숍 2라운드 40
 15:12 발표 · 팀별 5분 피칭 45
-15:57 시상 · 폐회 12 고정`;
-
-let state = {
-  name: '2026 도시데이터 포럼 (연습용 프로그램)',
-  start: '09:00',
-  blocks: [],
-  sel: null,
-  hist: [],
-  clockOn: true
+15:57 시상 · 폐회 12 고정` },
+  en: { name:'City Data Forum 2026 (sample programme)', start:'09:00', text:`09:00 Registration & welcome desk 40 break
+09:40 Opening · host welcome 10
+09:50 Welcome remarks (President) 8 anchor
+09:58 Opening film 4
+10:02 Keynote — Cities and Data · Seoyeon Kim 30 anchor
+10:32 Panel talk (3 speakers) 40
+11:12 Coffee break 15 break
+11:27 Session A — Public AI in the field 25
+11:52 Session B — Redesigning local events 25
+12:17 Q&A · audience questions 18
+12:35 Lunch 60 break
+13:35 Afternoon track orientation 7
+13:42 Workshop round 1 40
+14:22 Room reset & move 10 break
+14:32 Workshop round 2 40
+15:12 Team pitches (5 min each) 45
+15:57 Awards & closing 12 anchor` }
 };
 
-/* ---------- 파싱 ---------- */
+/* ---------------- 상태 ---------------- */
+let state = { name:'', start:'09:00', blocks:[], sel:null, hist:[], clockOn:true };
+
+/* ---------------- 파싱 ---------------- */
 function parseProgram(text, startStr){
   const out = [];
   let cursor = toMin(startStr) ?? 540;
   const lines = (text||'').split('\n').map(l => l.trim()).filter(Boolean);
   lines.forEach((line, i) => {
-    let fixed = /고정\s*$/.test(line);
-    let flex  = /(휴식|이동|브레이크|대기)\s*$/.test(line) || /휴식|이동|브레이크/.test(line);
-    let body = line.replace(/\s*(고정|휴식)\s*$/,'').trim();
-    // 09:30 제목 10  /  09:30-09:40 제목
-    let m = /^(\d{1,2}:\d{2})\s*[-~]\s*(\d{1,2}:\d{2})\s+(.*)$/.exec(body);
+    let fixed = /(고정|anchor)\s*$/i.test(line);
+    let flex  = /(휴식|이동|브레이크|대기|break|move|reset|coffee|lunch)\s*$|(휴식|이동|브레이크|break|coffee|lunch)/i.test(line);
+    let body = line.replace(/\s*(고정|휴식|anchor|break)\s*$/i,'').trim();
+    let m = /^(\d{1,2}:\d{2})\s*[-~–]\s*(\d{1,2}:\d{2})\s+(.*)$/.exec(body);
     let start, dur, title;
     if (m){
       start = toMin(m[1]); const end = toMin(m[2]);
       title = m[3].trim(); dur = Math.max(0, end-start);
     } else {
-      m = /^(\d{1,2}:\d{2})\s+(.*?)\s+(\d{1,3})\s*분?$/.exec(body);
+      m = /^(\d{1,2}:\d{2})\s+(.*?)\s+(\d{1,3})\s*(분|min|mins|minutes)?$/i.exec(body);
       if (!m) m = /^(\d{1,2}:\d{2})\s+(.*)$/.exec(body);
       if (!m) { title = body; start = cursor; dur = 10; }
-      else {
-        start = toMin(m[1]); title = (m[2]||'제목 없음').trim();
-        dur = m[3] ? +m[3] : 10;
-      }
+      else { start = toMin(m[1]); title = (m[2]||'').trim() || '—'; dur = m[3] ? +m[3] : 10; }
     }
-    // 제목에서 담당 추출: "— 이름" 또는 "· 이름" 마지막
     let owner = '';
-    const om = /[—\-·]\s*([가-힣]{2,4}(?:\s?[가-힣]{1,2})?)\s*$/.exec(title);
-    if (om && !/세션|라운드|토크|발표|워크숍/.test(om[1])) { owner = om[1]; }
-    out.push({
-      id: 'b'+i, title, dur, owner, fixed, flex,
-      note: '', actualStart: null, actualDur: null, cut: 0
-    });
+    const ko = /[—·]\s*([가-힣]{2,4})\s*$/.exec(title);
+    const en = /[—·]\s*([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)\s*$/.exec(title);
+    if (ko) owner = ko[1]; else if (en) owner = en[1];
+    out.push({ id:'b'+i, title, dur, owner, fixed, flex, fixedAt:null, actualStart:null, actualDur:null });
     cursor = start + dur;
   });
   return out;
 }
 
-/* ---------- 계산 ---------- */
+/* ---------------- 계산 ---------------- */
 function timeline(){
-  // 계획: 시작 시각부터 누적. 고정 구간은 지정 시각 강제(여유는 대기로 흡수)
-  let t = toMin(state.start) ?? 540;
+  let clock = toMin(state.start) ?? 540;
   const rows = [];
   state.blocks.forEach(b => {
-    let planned = t;
-    let wait = 0;
-    if (b.fixed && b.fixedAt != null) {
-      if (b.fixedAt > planned) { wait = b.fixedAt - planned; planned = b.fixedAt; }
-    }
+    let planned = clock, wait = 0;
+    if (b.fixed && b.fixedAt != null && b.fixedAt > planned){ wait = b.fixedAt - planned; planned = b.fixedAt; }
     rows.push({ ...b, planned, wait, plannedEnd: planned + b.dur });
-    t = planned + b.dur;
+    clock = planned + b.dur;
   });
   return rows;
 }
 
 function withLive(){
-  // 실제 기록이 있으면 그 뒤를 다시 흘려보낸다
   const base = timeline();
   let shift = 0, clash = 0;
   const rows = base.map(r => {
@@ -320,20 +385,12 @@ function withLive(){
       shift = plannedEnd - (r.planned + r.dur);
     }
     let clashHere = false;
-    if (r.fixed && r.fixedAt != null && plannedEnd > r.fixedAt && r.actualStart == null){
-      // 고정 구간 앞에 여유가 모자라면 충돌
-    }
-    if (r.fixed && r.fixedAt != null){
-      if (planned < r.fixedAt && r.actualStart == null){ /* 대기로 흡수 */ }
-      if (r.actualStart == null && planned > r.fixedAt + 0.001 && r.planned <= r.fixedAt + 0.001){ clashHere = true; }
-      if (r.actualStart != null && Math.abs(r.actualStart - r.fixedAt) > 0.001){ clashHere = true; }
-    }
+    if (r.fixed && r.fixedAt != null && r.actualStart != null && Math.abs(r.actualStart - r.fixedAt) > 0.001) clashHere = true;
+    if (r.fixed && r.fixedAt != null && r.actualStart == null && r.planned <= r.fixedAt + 0.001 && planned > r.fixedAt + 0.001) clashHere = true;
     if (clashHere) clash++;
     return { ...r, plannedLive: planned, plannedEndLive: plannedEnd, late, isLive, isDone, clashHere };
   });
-  // 다음 고정 구간까지 남은 초과 계산
-  const delay = rows.length ? Math.max(...rows.map(r => (r.actualStart!=null ? r.actualStart - r.planned : 0) + (r.actualDur!=null ? r.actualDur - r.dur : 0))) : 0;
-  return { rows, clash, delay };
+  return { rows, clash };
 }
 
 function currentDelay(rows){
@@ -345,217 +402,175 @@ function currentDelay(rows){
   return d;
 }
 
-function suggestCuts(rows, delay){
-  if (delay <= 0) return { need:0, picks:[] };
+function suggestCuts(rows){
   const last = rows[rows.length-1];
-  const endPlanned = last.plannedEnd;
-  const endNow = last.plannedEndLive;
-  const over = endNow - endPlanned;
+  if (!last) return { need:0, picks:[] };
+  const over = last.plannedEndLive - last.plannedEnd;
   if (over <= 0) return { need:0, picks:[] };
-  // 아직 시작 안 한 유연 구간에서 줄일 수 있는 만큼
   const pool = rows.filter(r => r.actualStart == null && r.flex && !r.fixed)
-                   .map(r => ({ id:r.id, title:r.title, owner:r.owner, max: Math.min(r.dur, r.flex ? Math.max(3, Math.round(r.dur*0.4)) : 0) }))
-                   .filter(p => p.max > 0);
-  // 뒤쪽(끝에 가까운) 유연 구간부터
-  pool.reverse();
+                   .map(r => ({ id:r.id, title:r.title, owner:r.owner, max: Math.max(3, Math.round(r.dur*0.4)) }))
+                   .filter(p => p.max > 0)
+                   .reverse();
   let need = over, picks = [];
-  for (const p of pool){
-    if (need <= 0) break;
-    const take = Math.min(p.max, need);
-    picks.push({ ...p, take });
-    need -= take;
-  }
+  for (const p of pool){ if (need <= 0) break; const take = Math.min(p.max, need); picks.push({ ...p, take }); need -= take; }
   return { need: over, picks, unresolved: Math.max(0, need) };
 }
 
-/* ---------- 렌더 ---------- */
+/* ---------------- 렌더 ---------------- */
 function render(){
   const { rows, clash } = withLive();
   const delay = currentDelay(rows);
   $('#stName').textContent = state.name;
-  const dbox = $('#stDelayBox');
-  dbox.className = 'stat ' + (delay > 0 ? 'warn' : delay < 0 ? 'good' : 'good');
-  $('#stDelay').textContent = (delay>0?'+':'') + Math.round(delay) + '분';
+  $('#stDelayBox').className = 'stat ' + (delay > 0 ? 'warn' : 'good');
+  $('#stDelay').textContent = (delay>0?'+':'') + Math.round(delay) + t('minShort');
   const end = rows.length ? rows[rows.length-1].plannedEndLive : null;
   $('#stEnd').textContent = end ? hhmm(end) : '—';
   $('#stClash').textContent = clash;
   $('#stClash').parentElement.className = 'stat ' + (clash ? 'bad' : 'good');
 
-  const tb = $('#tbody');
-  tb.innerHTML = '';
+  const tb = $('#tbody'); tb.innerHTML = '';
   rows.forEach(r => {
     const tr = document.createElement('tr');
     tr.className = 'row' + (r.id===state.sel?' sel':'') + (r.isDone?' done':'') + (r.isLive?' live':'')
                  + (r.late>0 && r.actualStart!=null?' late':'') + (r.clashHere?' clash':'');
     tr.dataset.id = r.id;
-    const shown = r.actualStart!=null ? hhmm(r.plannedLive) : hhmm(r.plannedLive);
-    const planTxt = hhmm(r.planned);
     const timeCell = r.actualStart!=null
-      ? `<div class="time"><b>${shown}</b><br><span style="color:#6d7686">계획 ${planTxt}${r.late?` <span style="color:var(--warn)">+${Math.round(r.late)}</span>`:''}</span></div>`
-      : `<div class="time"><b>${planTxt}</b>${r.wait>0?`<br><span style="color:#6d7686">대기 ${r.wait}분</span>`:''}</div>`;
+      ? `<div class="time"><b>${hhmm(r.plannedLive)}</b><br><span style="color:#6d7686">${t('plan')} ${hhmm(r.planned)}${r.late?` <span style="color:var(--warn)">+${Math.round(r.late)}</span>`:''}</span></div>`
+      : `<div class="time"><b>${hhmm(r.plannedLive)}</b>${r.wait>0?`<br><span style="color:#6d7686">${t('wait')} ${r.wait}${t('minShort')}</span>`:''}</div>`;
     const tags = [
-      r.fixed?'<span class="tag fixed">고정</span>':'',
-      r.flex?'<span class="tag flex">줄일 수 있음</span>':'',
-      r.isLive?'<span class="tag live">진행 중</span>':'',
-      r.clashHere?'<span class="tag clash">고정 시각 충돌</span>':''
+      r.fixed?'<span class="tag fixed">'+t('fixed')+'</span>':'',
+      r.flex?'<span class="tag flex">'+t('flex')+'</span>':'',
+      r.isLive?'<span class="tag live">'+t('live')+'</span>':'',
+      r.clashHere?'<span class="tag clash">'+t('clash')+'</span>':''
     ].join('');
     tr.innerHTML = `
       <td>${timeCell}</td>
       <td><div class="title">${esc(r.title)}</div><div class="meta">${tags}</div></td>
-      <td class="dur">${span(0, r.actualDur!=null ? r.actualDur : r.dur)}</td>
+      <td class="dur">${span(r.actualDur!=null ? r.actualDur : r.dur)}</td>
       <td class="meta">${esc(r.owner||'—')}</td>
-      <td class="meta">${r.fixed&&r.fixedAt!=null?hhmm(r.fixedAt):(r.flex?'유연':'일반')}</td>
+      <td class="meta">${r.fixed&&r.fixedAt!=null?hhmm(r.fixedAt):(r.flex?t('flexType'):t('normal'))}</td>
       <td><div class="rowbtns">
-        <button class="mini" data-act="start" data-id="${r.id}">${r.actualStart==null?'시작':'재시작'}</button>
-        <button class="mini" data-act="end" data-id="${r.id}">종료</button>
+        <button class="mini" data-act="start" data-id="${r.id}">${r.actualStart==null?t('start'):t('restart')}</button>
+        <button class="mini" data-act="end" data-id="${r.id}">${t('end')}</button>
       </div></td>`;
     tb.appendChild(tr);
   });
 
-  // 선택 카드
   const sel = rows.find(r => r.id === state.sel);
   const sb = $('#selBox');
-  if (!sel) sb.innerHTML = '<span class="empty">아직 선택한 구간이 없습니다.</span>';
+  if (!sel) sb.innerHTML = '<span class="empty">'+t('noneSel')+'</span>';
   else {
     const late = sel.actualStart!=null ? Math.round(sel.actualStart - sel.planned) : 0;
     sb.innerHTML = `
       <div class="big">${esc(sel.title)}</div>
-      <div class="hint" style="margin:4px 0 10px">계획 ${hhmm(sel.planned)} · ${span(0,sel.dur)}${sel.fixed&&sel.fixedAt!=null?` · 고정 ${hhmm(sel.fixedAt)}`:''}</div>
-      <div style="display:flex;gap:8px;align-items:center">
-        <span class="tag ${late>0?'late':''}">${sel.actualStart==null?'아직 시작 전':(late>0?`${late}분 지연 시작`:'정시 시작')}</span>
-        ${sel.actualDur!=null?`<span class="tag live">실제 ${span(0,sel.actualDur)}</span>`:''}
+      <div class="hint" style="margin:4px 0 10px">${t('plan')} ${hhmm(sel.planned)} · ${span(sel.dur)}${sel.fixed&&sel.fixedAt!=null?` · ${t('fixed')} ${hhmm(sel.fixedAt)}`:''}</div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="tag ${late>0?'late':''}">${sel.actualStart==null?t('notStarted'):(late>0?`${late}${t('minShort')} ${t('lateStart')}`:t('onTimeStart'))}</span>
+        ${sel.actualDur!=null?`<span class="tag live">${t('actual')} ${span(sel.actualDur)}</span>`:''}
       </div>`;
   }
 
-  // 제안
-  const sug = suggestCuts(rows, delay);
+  const sug = suggestCuts(rows);
   const sgb = $('#suggestBox');
-  if (!sug.need) sgb.innerHTML = '<span class="empty">지연이 없으면 제안할 것도 없습니다. 지금은 계획대로입니다.</span>';
+  if (!sug.need) sgb.innerHTML = '<span class="empty">'+t('noFix')+'</span>';
   else {
-    const lis = sug.picks.map(p => `<li><div class="who">${esc(p.title)} <span style="color:var(--accent)">−${Math.round(p.take)}분</span></div><div class="why">줄일 수 있는 구간 · 최대 ${p.max}분${p.owner?' · 담당 '+esc(p.owner):''}</div></li>`).join('');
+    const lis = sug.picks.map(p => `<li><div class="who">${esc(p.title)} <span style="color:var(--accent)">−${Math.round(p.take)}${t('minShort')}</span></div><div class="why">${t('cutMax')} ${p.max}${t('minShort')}${p.owner?' · '+t('ownerLbl')+' '+esc(p.owner):''}</div></li>`).join('');
     sgb.innerHTML = `
-      <div class="hint" style="margin-bottom:8px">지금 <b style="color:var(--warn)">${Math.round(sug.need)}분</b> 밀렸습니다. 남은 구간에서 이만큼 줄이면 정시 종료입니다.</div>
-      <ul class="suggest">${lis || '<li class="empty">줄일 수 있는 구간이 남아 있지 않습니다. 고정 시각 이후로 밀리는 것을 받아들이거나, 진행자가 순서를 바꿔야 합니다.</li>'}</ul>
-      ${sug.unresolved?`<div class="hint" style="margin-top:8px;color:var(--danger)">${Math.round(sug.unresolved)}분은 남은 유연 구간으로 못 메웁니다.</div>`:''}`;
+      <div class="hint" style="margin-bottom:8px">${t('overrun')} <b style="color:var(--warn)">${Math.round(sug.need)}${t('minShort')}</b> ${t('lateSuffix')}</div>
+      <ul class="suggest">${lis || '<li class="empty">'+t('noFlex')+'</li>'}</ul>
+      ${sug.unresolved?`<div class="hint" style="margin-top:8px;color:var(--danger)">${Math.round(sug.unresolved)}${t('unres')}</div>`:''}`;
   }
 
-  // 시계/진행률
-  const now = new Date();
-  const nowMin = now.getHours()*60 + now.getMinutes();
+  const now = new Date(); const nowMin = now.getHours()*60 + now.getMinutes();
   const s0 = rows.length ? rows[0].planned : 0;
   const s1 = rows.length ? rows[rows.length-1].plannedEndLive : 1;
   const pct = Math.max(0, Math.min(100, ((nowMin - s0) / Math.max(1,(s1 - s0))) * 100));
   $('#progBar').style.width = state.clockOn ? pct.toFixed(0)+'%' : '0%';
   $('#clockLine').textContent = state.clockOn
-    ? `지금 ${hhmm(nowMin)} · 프로그램 ${hhmm(s0)}~${hhmm(s1)} · ${pct.toFixed(0)}% 지점`
-    : '시계 표시 꺼짐 (발표 화면에는 시계를 띄우지 않습니다)';
+    ? `${t('nowAt')} ${hhmm(nowMin)} · ${t('progRange')} ${hhmm(s0)}~${hhmm(s1)} · ${pct.toFixed(0)}${t('pctPoint')}`
+    : t('clockOff');
 
   renderMonitor(rows);
 }
-
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
-/* ---------- 상호작용 ---------- */
+/* ---------------- 조작 ---------------- */
 function pushHist(){ state.hist.push(JSON.stringify(state.blocks)); if (state.hist.length>50) state.hist.shift(); }
-function undo(){
-  if (!state.hist.length) return;
-  state.blocks = JSON.parse(state.hist.pop()); render();
-}
+function undo(){ if (!state.hist.length) return; state.blocks = JSON.parse(state.hist.pop()); render(); }
 function markStart(id){
-  const now = new Date();
-  const mins = now.getHours()*60 + now.getMinutes();
-  const rows = withLive().rows;
-  const r = rows.find(x => x.id === id); if (!r) return;
+  const now = new Date(); const mins = now.getHours()*60 + now.getMinutes();
+  const r = withLive().rows.find(x => x.id === id); if (!r) return;
   pushHist();
-  r.actualStart = mins;
-  r.actualDur = null;
-  const b = state.blocks.find(x => x.id === id); b.actualStart = mins; b.actualDur = null;
+  const b = state.blocks.find(x => x.id === id);
+  b.actualStart = mins; b.actualDur = null;
   state.sel = id; render();
 }
 function markEnd(id){
-  const now = new Date();
-  const mins = now.getHours()*60 + now.getMinutes();
-  const rows = withLive().rows;
-  const r = rows.find(x => x.id === id); if (!r) return;
+  const now = new Date(); const mins = now.getHours()*60 + now.getMinutes();
+  const r = withLive().rows.find(x => x.id === id); if (!r) return;
   pushHist();
-  if (r.actualStart == null){ r.actualStart = r.plannedLive; }
-  r.actualDur = Math.max(1, mins - r.actualStart);
+  const start = r.actualStart != null ? r.actualStart : r.plannedLive;
   const b = state.blocks.find(x => x.id === id);
-  b.actualStart = r.actualStart; b.actualDur = r.actualDur;
+  b.actualStart = start; b.actualDur = Math.max(1, mins - start);
   render();
 }
 function addDelay(min){
   if (!state.sel) return;
-  const rows = withLive().rows;
-  const r = rows.find(x => x.id === state.sel); if (!r) return;
+  const r = withLive().rows.find(x => x.id === state.sel); if (!r) return;
   pushHist();
   const b = state.blocks.find(x => x.id === state.sel);
-  const baseStart = r.actualStart != null ? r.actualStart : r.plannedLive;
-  b.actualStart = baseStart + min;
+  const base = r.actualStart != null ? r.actualStart : r.plannedLive;
+  b.actualStart = base + min;
   if (b.actualDur == null && r.actualDur != null) b.actualDur = r.actualDur;
   render();
 }
 
 document.addEventListener('click', e => {
-  const row = e.target.closest('tr.row');
   const btn = e.target.closest('button[data-act]');
-  if (btn){
-    const id = btn.dataset.id;
-    if (btn.dataset.act === 'start') markStart(id);
-    if (btn.dataset.act === 'end') markEnd(id);
-    return;
-  }
-  if (row && !e.target.closest('button')) { state.sel = row.dataset.id; render(); }
+  if (btn){ if (btn.dataset.act==='start') markStart(btn.dataset.id); else markEnd(btn.dataset.id); return; }
+  const row = e.target.closest('tr.row');
+  if (row){ state.sel = row.dataset.id; render(); }
 });
-
 document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => addDelay(+b.dataset.add)));
 $('#btnOnTime').addEventListener('click', () => {
-  if (!state.sel) return;
-  pushHist();
-  const b = state.blocks.find(x => x.id === state.sel);
-  b.actualStart = null; b.actualDur = null; render();
+  if (!state.sel) return; pushHist();
+  const b = state.blocks.find(x => x.id === state.sel); b.actualStart = null; b.actualDur = null; render();
 });
 $('#btnUndo').addEventListener('click', undo);
 
 /* 편집 */
 $('#btnEdit').addEventListener('click', () => {
-  $('#edName').value = state.name;
-  $('#edStart').value = state.start;
+  $('#edName').value = state.name; $('#edStart').value = state.start;
+  $('#edHint').innerHTML = t('edHint');
   const rows = timeline();
-  $('#edText').value = rows.map(r => `${hhmm(r.planned)} ${r.title} ${r.dur}${r.fixed?' 고정':''}${r.flex?' 휴식':''}`).join('\n');
+  $('#edText').value = rows.map(r => `${hhmm(r.planned)} ${r.title} ${r.dur}${r.fixed?' '+t('fixed').toLowerCase():''}${r.flex?' '+t('flexType').toLowerCase():''}`).join('\n');
   $('#modalEdit').classList.add('on');
 });
 $('#edCancel').addEventListener('click', () => $('#modalEdit').classList.remove('on'));
 $('#edSave').addEventListener('click', () => {
-  state.name = $('#edName').value.trim() || '제 프로그램';
+  state.name = $('#edName').value.trim() || '—';
   state.start = $('#edStart').value || '09:00';
   state.blocks = parseProgram($('#edText').value, state.start);
-  // 고정 시각 지정: '고정' 구간은 원래 적힌 시각을 유지
   const lines = $('#edText').value.split('\n').map(l=>l.trim()).filter(Boolean);
-  state.blocks.forEach((b,i) => {
-    const m = /^(\d{1,2}:\d{2})/.exec(lines[i]||'');
-    if (b.fixed && m) b.fixedAt = toMin(m[1]);
-  });
-  state.sel = state.blocks[0]?.id ?? null;
+  state.blocks.forEach((b,i) => { const m=/^(\d{1,2}:\d{2})/.exec(lines[i]||''); if (b.fixed && m) b.fixedAt = toMin(m[1]); });
+  state.sel = state.blocks[0] ? state.blocks[0].id : null;
   state.hist = [];
-  $('#modalEdit').classList.remove('on');
-  render();
+  $('#modalEdit').classList.remove('on'); render();
 });
 $('#btnSample').addEventListener('click', loadSample);
 
 /* 인쇄 */
 $('#btnPrint').addEventListener('click', () => {
   const rows = withLive().rows;
-  const w = window.open('', '_blank');
-  if (!w) return;
-  const body = rows.map(r => `<tr><td>${hhmm(r.planned)}</td><td>${hhmm(r.plannedEnd)}</td><td>${esc(r.title)}</td><td>${esc(r.owner||'')}</td><td>${r.fixed?'고정':(r.flex?'유연':'')}</td></tr>`).join('');
-  w.document.write(`<meta charset="utf-8"><title>${esc(state.name)} 큐시트</title>
+  const w = window.open('', '_blank'); if (!w) return;
+  const body = rows.map(r => `<tr><td>${hhmm(r.planned)}</td><td>${hhmm(r.plannedEnd)}</td><td>${esc(r.title)}</td><td>${esc(r.owner||'')}</td><td>${r.fixed?t('fixed'):(r.flex?t('flexType'):'')}</td></tr>`).join('');
+  w.document.write(`<meta charset="utf-8"><title>${esc(state.name)}</title>
   <style>body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;padding:28px;color:#111}
   h1{font-size:18px;margin:0 0 4px} .s{color:#666;font-size:12px;margin-bottom:16px}
   table{width:100%;border-collapse:collapse;font-size:12px} th,td{border-bottom:1px solid #ddd;padding:7px 8px;text-align:left}
   th{background:#f4f6f9;font-size:11px;color:#555} tr:nth-child(even) td{background:#fafbfc}</style>
-  <h1>${esc(state.name)}</h1><div class="s">${hhmm(rows[0]?.planned??0)} – ${hhmm(rows[rows.length-1]?.plannedEndLive??0)} · Run Sheet Rescue로 생성</div>
-  <table><thead><tr><th>시작</th><th>종료</th><th>구간</th><th>담당</th><th>유형</th></tr></thead><tbody>${body}</tbody></table>`);
+  <h1>${esc(state.name)}</h1><div class="s">${hhmm(rows[0]?rows[0].planned:0)} – ${hhmm(rows.length?rows[rows.length-1].plannedEndLive:0)} · Run Sheet Rescue</div>
+  <table><thead><tr><th>${t('thTime')}</th><th>${t('thLen')}</th><th>${t('thSeg')}</th><th>${t('thOwner')}</th><th>${t('thType')}</th></tr></thead><tbody>${body}</tbody></table>`);
   w.document.close(); w.focus(); w.print();
 });
 
@@ -563,61 +578,76 @@ $('#btnPrint').addEventListener('click', () => {
 $('#btnMonitor').addEventListener('click', () => $('#monitor').classList.add('on'));
 $('#monClose').addEventListener('click', () => $('#monitor').classList.remove('on'));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#monitor').classList.remove('on'); });
-
 function renderMonitor(rows){
   if (!rows.length) return;
   const now = new Date(); const m = now.getHours()*60 + now.getMinutes();
   const cur = rows.find(r => r.actualStart != null && r.actualDur == null)
-           || rows.find(r => m >= r.plannedLive && m < r.plannedEndLive)
-           || rows[rows.length-1];
+           || rows.find(r => m >= r.plannedLive && m < r.plannedEndLive) || rows[rows.length-1];
   const next = rows[rows.indexOf(cur)+1];
   $('#monClock').textContent = hhmm(m);
+  $('#monNow').textContent = t('nowSeg') + ' · ' + hhmm(cur.plannedLive) + '–' + hhmm(cur.plannedEndLive) + ' · ' + span(cur.dur);
   $('#monTitle').textContent = cur.title;
-  $('#monNow').textContent = `${hhmm(cur.plannedLive)} – ${hhmm(cur.plannedEndLive)} · ${span(0, cur.dur)}`;
-  $('#monNext').textContent = next ? `다음 · ${hhmm(next.plannedLive)} ${next.title} (${span(0,next.dur)})` : '마지막 구간입니다';
-  $('#monNote').textContent = cur.owner ? `담당 ${cur.owner}` : '';
+  $('#monNext').textContent = next ? `${t('monNextPrefix')} · ${hhmm(next.plannedLive)} ${next.title} (${span(next.dur)})` : t('lastSeg');
+  $('#monNote').textContent = cur.owner ? `${t('monOwner')} ${cur.owner}` : '';
 }
 
-$('#swClock').addEventListener('click', e => {
-  state.clockOn = !state.clockOn;
-  e.currentTarget.classList.toggle('on', state.clockOn);
-  render();
-});
+/* 시계 토글 */
+$('#swClock').addEventListener('click', e => { state.clockOn = !state.clockOn; e.currentTarget.classList.toggle('on', state.clockOn); render(); });
 
 /* 소개 */
 $('#btnAbout').addEventListener('click', () => {
-  const w = window.open('', '_blank');
-  if (!w) return;
+  const w = window.open('', '_blank'); if (!w) return;
+  const ko = lang === 'ko';
+  const html = ko
+    ? `<h1>Run Sheet Rescue</h1><p class="m">행사 당일 3분만 밀려도 인쇄된 큐시트는 틀린 종이가 됩니다. 이 도구는 그 3분을 입력하면 남은 구간·고정 시각·만회안을 즉시 다시 계산합니다.</p>
+       <h2>무엇을 하나</h2><ul>
+       <li>프로그램을 붙여넣으면 시작 시각과 길이로 큐시트를 만듭니다.</li>
+       <li>현장에서 구간의 실제 시작·종료를 기록하면 뒤 구간이 그만큼 밀립니다.</li>
+       <li>‘고정’ 구간은 정해진 시각에 못 박히고, 지연이 앞 여유를 넘으면 충돌로 표시합니다.</li>
+       <li>줄일 수 있는 구간(휴식·이동·Q&amp;A)에서 몇 분씩 덜어낼지 제안합니다.</li>
+       <li>인쇄용 큐시트 1장과 현장 모니터(현재·다음 구간)를 제공합니다.</li></ul>
+       <h2>첫 테스트에서 바뀐 것</h2><ul>
+       <li>처음엔 남은 구간을 일괄로 밀었는데 실제 행사에서 고정 시각이 깨졌습니다 → 고정 구간이 여유를 흡수하도록 계산을 바꿨습니다.</li>
+       <li>진행자가 ‘몇 분 밀렸는지’를 세고 있었습니다 → 구간 시작 버튼 하나로 자동 계산되게 했습니다.</li>
+       <li>만회안이 ‘빨리 하세요’뿐이었습니다 → 줄일 수 있는 구간을 분 단위로 제안합니다.</li></ul>`
+    : `<h1>Run Sheet Rescue</h1><p class="m">Three minutes late and the printed run sheet is already wrong. This tool takes that three minutes as input and recomputes the rest of the day: what shifts, which fixed-time anchor is at risk, and how many minutes to cut from where.</p>
+       <h2>What it does</h2><ul>
+       <li>Paste a programme; it becomes a timed run sheet.</li>
+       <li>Mark the real start of each segment in the room; everything downstream reflows.</li>
+       <li>Blocks marked <b>anchor</b> stay at their booked time — delay is absorbed by slack, and flagged as a collision when it is not.</li>
+       <li>Recovery suggestions name the flexible blocks (breaks, movement, Q&amp;A) and the minutes each can give back.</li>
+       <li>A one-page print sheet and a stage monitor (current and next segment).</li></ul>
+       <h2>What changed after the first test</h2><ul>
+       <li>v1 shifted every remaining block uniformly — a real 16-segment programme pushed an immovable keynote. Anchors now absorb and flag.</li>
+       <li>Operators were still counting minutes by hand → a single start tap derives the delay.</li>
+       <li>“Speed up” is not a plan → the tool now names which blocks give minutes back.</li></ul>`;
   w.document.write(`<meta charset="utf-8"><title>Run Sheet Rescue</title>
   <style>body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;max-width:720px;margin:40px auto;padding:0 20px;line-height:1.65;color:#15181d}
-  h1{font-size:22px} h2{font-size:15px;margin-top:26px} .m{color:#666;font-size:13px} ul{padding-left:18px}</style>
-  <h1>Run Sheet Rescue</h1>
-  <p class="m">행사 당일, 3분 밀리면 큐시트 전체를 다시 짜야 했습니다. 이 도구는 그 3분을 입력하면 남은 구간·고정 시각·만회안을 즉시 다시 계산합니다.</p>
-  <h2>무엇을 하나</h2>
-  <ul><li>프로그램을 붙여넣으면 시작 시각과 길이로 큐시트를 만듭니다.</li>
-  <li>현장에서 구간의 실제 시작·종료를 기록하면 뒤 구간이 그만큼 밀립니다.</li>
-  <li>‘고정’ 구간(키노트·중계·셔틀)은 정해진 시각에 못 박히고, 지연이 앞 여유를 넘으면 충돌로 표시합니다.</li>
-  <li>지연을 메우려면 줄일 수 있는 구간(휴식·이동·Q&amp;A)에서 몇 분씩 덜어낼지 제안합니다.</li>
-  <li>인쇄용 큐시트 1장과 현장 모니터(현재·다음 구간)를 제공합니다.</li></ul>
-  <h2>첫 테스트에서 바뀐 것</h2>
-  <ul><li>처음엔 남은 구간을 일괄로 밀었는데, 실제 행사에서 고정 시각이 깨졌습니다 → 고정 구간이 여유를 흡수하도록 계산을 바꿨습니다.</li>
-  <li>진행자가 ‘몇 분 밀렸는지’를 세고 있었습니다 → 구간 시작 버튼 하나로 자동 계산되게 했습니다.</li>
-  <li>만회안이 ‘빨리 하세요’뿐이었습니다 → 줄일 수 있는 구간을 분 단위로 제안합니다.</li></ul>`);
+  h1{font-size:22px} h2{font-size:15px;margin-top:26px} .m{color:#666;font-size:13px} ul{padding-left:18px}</style>` + html);
   w.document.close();
 });
 
+/* 언어 적용 */
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-l]').forEach(el => { el.textContent = t(el.dataset.l); });
+  $('#btnLang').textContent = lang === 'ko' ? 'EN' : 'KO';
+  render();
+}
+$('#btnLang').addEventListener('click', () => { lang = lang === 'ko' ? 'en' : 'ko'; loadSample(); applyLang(); });
+
 /* 시작 */
 function loadSample(){
-  state.name = '2026 도시데이터 포럼 (연습용 프로그램)';
-  state.start = '09:00';
-  state.blocks = parseProgram(SAMPLE, state.start);
-  const lines = SAMPLE.split('\n');
+  const s = SAMPLE[lang];
+  state.name = s.name; state.start = s.start;
+  state.blocks = parseProgram(s.text, s.start);
+  const lines = s.text.split('\n');
   state.blocks.forEach((b,i) => { const m=/^(\d{1,2}:\d{2})/.exec(lines[i]); if (b.fixed && m) b.fixedAt = toMin(m[1]); });
-  state.sel = state.blocks[1]?.id ?? null;
+  state.sel = state.blocks[1] ? state.blocks[1].id : null;
   state.hist = [];
   render();
 }
-loadSample();
+applyLang();
 setInterval(() => { if (state.clockOn) render(); }, 30000);
 </script>
 </body>
