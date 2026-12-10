@@ -6,6 +6,12 @@ When an event runs three minutes late, the printed run sheet is already wrong. O
 
 Live demo: https://hwj030917-dev.github.io/runsheet-rescue/
 
+![Run sheet overview](docs/01-overview-3x2.png)
+
+![A five-minute overrun: downstream times shift, the fixed closing time is flagged as a collision, and the recovery plan names the minutes to give back](docs/02-delay-3x2.png)
+
+![Stage monitor](docs/03-monitor-3x2.png)
+
 ## What it does
 
 - **Paste a programme, get a run sheet.** Lines like `09:40 개회식 10` or `10:00 기조강연 30 고정` are parsed into timed blocks with durations.
