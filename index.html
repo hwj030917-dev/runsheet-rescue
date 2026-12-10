@@ -640,7 +640,8 @@ $('#btnLang').addEventListener('click', () => {
   const names = [SAMPLE.ko.name, SAMPLE.en.name];
   const wasSample = names.includes(state.name);
   lang = lang === 'ko' ? 'en' : 'ko';
-  if (wasSample) loadSample(); else applyLang();
+  if (wasSample) loadSample();
+  applyLang();
 });
 
 /* 시작 */
