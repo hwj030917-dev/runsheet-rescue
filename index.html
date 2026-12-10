@@ -348,8 +348,8 @@ function parseProgram(text, startStr){
     let owner = '';
     if (/\s—\s/.test(title)){
       const after = title.split(/\s—\s/).pop();
-      const cand = after.includes('·') ? after.split('·').pop().trim() : after.trim();
-      if (cand.length <= 12 && !/[()]/.test(cand)) owner = cand;
+      const cand = (after.includes('·') ? after.split('·').pop() : after).trim();
+      if (/^[가-힣]{2,4}$/.test(cand) || /^[A-Z][a-z]+(?: [A-Z][a-z]+)?$/.test(cand)) owner = cand;
     }
     out.push({ id:'b'+i, title, dur, owner, fixed, flex, fixedAt:null, actualStart:null, actualDur:null });
     cursor = start + dur;
