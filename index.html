@@ -332,8 +332,8 @@ function parseProgram(text, startStr){
   const lines = (text||'').split('\n').map(l => l.trim()).filter(Boolean);
   lines.forEach((line, i) => {
     let fixed = /(고정|anchor)\s*$/i.test(line);
-    let flex  = /(휴식|이동|브레이크|대기|break|move|reset|coffee|lunch)\s*$|(휴식|이동|브레이크|break|coffee|lunch)/i.test(line);
-    let body = line.replace(/\s*(고정|휴식|anchor|break)\s*$/i,'').trim();
+    let flex  = /(휴식|이동|브레이크|대기|유연|break|move|reset|coffee|lunch|flexible)\s*$|(휴식|이동|브레이크|유연|break|coffee|lunch|flexible)/i.test(line);
+    let body = line.replace(/\s*(고정|휴식|유연|anchor|break|flexible)\s*$/i,'').trim();
     let m = /^(\d{1,2}:\d{2})\s*[-~–]\s*(\d{1,2}:\d{2})\s+(.*)$/.exec(body);
     let start, dur, title;
     if (m){
