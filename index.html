@@ -634,7 +634,12 @@ function applyLang(){
   $('#btnLang').textContent = lang === 'ko' ? 'EN' : 'KO';
   render();
 }
-$('#btnLang').addEventListener('click', () => { lang = lang === 'ko' ? 'en' : 'ko'; loadSample(); applyLang(); });
+$('#btnLang').addEventListener('click', () => {
+  const names = [SAMPLE.ko.name, SAMPLE.en.name];
+  const wasSample = names.includes(state.name);
+  lang = lang === 'ko' ? 'en' : 'ko';
+  if (wasSample) loadSample(); else applyLang();
+});
 
 /* 시작 */
 function loadSample(){
@@ -647,6 +652,7 @@ function loadSample(){
   state.hist = [];
   render();
 }
+loadSample();
 applyLang();
 setInterval(() => { if (state.clockOn) render(); }, 30000);
 </script>
