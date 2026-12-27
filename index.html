@@ -31,7 +31,8 @@
   .btn:hover{border-color:#3a4150;background:#242936}
   .btn.primary{background:linear-gradient(135deg,#39c98a,#2f9be0);color:#08120d;border:0;font-weight:700}
   .btn.ghost{background:transparent}
-  main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:calc(100vh - 60px)}
+  .btn[disabled]{opacity:.55;cursor:default}
+  main{display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:calc(100vh - 60px)}
   .left{padding:18px 20px 40px;min-width:0}
   .right{border-left:1px solid var(--line);background:rgba(23,26,33,.7);padding:18px;display:flex;flex-direction:column;gap:16px}
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
@@ -60,6 +61,9 @@
   .tag.live{color:var(--accent);border-color:#235139;background:#12241b}
   .tag.late{color:var(--warn);border-color:#4d3a1d;background:#241d10}
   .tag.clash{color:var(--danger);border-color:#5c2a2a;background:#2a1616}
+  .tag.wait{color:#b9c7e6;border-color:#2f3b55;background:#171e2c}
+  .tag.cut{color:var(--accent);border-color:#235139}
+  .tag.stale{color:var(--warn);border-color:#4d3a1d;background:#241d10;margin-top:6px}
   .dur{font-variant-numeric:tabular-nums}
   .rowbtns{display:flex;gap:6px;justify-content:flex-end}
   .mini{border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:11.5px;color:var(--muted)}
@@ -100,7 +104,48 @@
   .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
   .lang{border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12px;color:var(--muted)}
   .lang:hover{color:var(--text);border-color:#3d4657}
+  /* AI recovery planner */
+  .aibox{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;border:1px solid var(--line)}
+  .badge.ok{color:var(--accent);border-color:#235139;background:#12241b}
+  .badge.warn{color:var(--warn);border-color:#4d3a1d;background:#241d10}
+  .badge.bad{color:var(--danger);border-color:#5c2a2a;background:#2a1616}
+  .aicut{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px}
+  .aicut .who{font-weight:700}
+  .aicut .why{color:var(--muted);font-size:11.5px;margin-top:2px}
+  .announce{background:#101923;border:1px solid #25374d;border-radius:10px;padding:10px;font-size:13px;line-height:1.55}
+  .announce .lbl{font-size:10.5px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+  .copybtn{border:1px solid var(--line);border-radius:7px;padding:2px 8px;font-size:11px;color:var(--muted)}
+  .copybtn:hover{color:var(--text);border-color:#3d4657}
+  .usage{color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+  .viol{color:var(--warn);font-size:11.5px;margin:0;padding-left:16px}
+  details.payload summary{cursor:pointer;color:var(--muted);font-size:11.5px;margin-top:8px}
+  details.payload pre{background:#0d1015;border:1px solid var(--line);border-radius:9px;padding:8px;font-size:10.5px;line-height:1.4;overflow:auto;max-height:180px;color:#9fb0c8}
   @media (max-width:900px){ main{grid-template-columns:1fr} .right{border-left:0;border-top:1px solid var(--line)} .stats{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:700px){
+    main{display:block}
+    .left{padding:12px 12px 28px}
+    .right{border-left:0;border-top:1px solid var(--line);padding:12px}
+    .stats{gap:8px}
+    .stat .v{font-size:16px}
+    thead{display:none}
+    table{border-spacing:0}
+    tr.row{display:grid;grid-template-columns:72px minmax(0,1fr) auto;grid-template-areas:"time title dur" "time title btns";align-items:center;row-gap:6px;column-gap:8px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:10px 10px;background:var(--panel)}
+    tr.row.clash{background:#2a1c1f}
+    tr.row.sel{outline:2px solid var(--accent2);outline-offset:-2px}
+    tr.row td{border:0 !important;padding:0 !important;border-radius:0 !important;background:none !important;box-shadow:none !important}
+    tr.row td:nth-child(1){grid-area:time}
+    tr.row td:nth-child(2){grid-area:title;min-width:0}
+    tr.row td:nth-child(3){grid-area:dur;text-align:right;color:var(--muted)}
+    tr.row td:nth-child(4),tr.row td:nth-child(5){display:none}
+    tr.row td:nth-child(6){grid-area:btns;justify-self:end}
+    tr.row.late td:nth-child(1){box-shadow:inset 3px 0 0 var(--warn) !important;padding-left:7px !important}
+    tr.row.live td:nth-child(1){box-shadow:inset 3px 0 0 var(--accent) !important;padding-left:7px !important}
+    .title{font-size:14px}
+    header{padding:10px 12px;gap:8px}
+    .sheet{padding:14px}
+  }
+  @media print{ header,.right,.footbar{display:none} main{display:block} .left{padding:0} }
 </style>
 </head>
 <body>
@@ -167,9 +212,22 @@
       <div class="hint" style="margin-top:8px" data-l="delayHint">지연은 ‘실제 시작 시각’이 계획보다 늦어진 만큼 잡히고, 남은 구간이 그만큼 밀립니다.</div>
     </div>
 
-    <div class="card" style="flex:1">
+    <div class="card">
       <h2 data-l="cFix">만회 제안</h2>
       <div id="suggestBox"></div>
+    </div>
+
+    <div class="card" id="aiCard">
+      <h2 data-l="cAI">AI 회복 플래너 (Adaption)</h2>
+      <div class="hint" data-l="aiIntro"></div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn primary" id="btnAI" style="flex:1" data-l="aiBtn">AI에게 회복안 묻기</button>
+      </div>
+      <div class="aibox" id="aiBox"></div>
+      <details class="payload" id="aiPayload">
+        <summary data-l="aiWhat">AI에게 보내는 내용</summary>
+        <pre id="aiPayloadPre"></pre>
+      </details>
     </div>
 
     <div class="card">
@@ -211,6 +269,11 @@
 </div>
 
 <script>
+/* =====================================================================
+   Run Sheet Rescue v2 — one file, no libraries, works offline.
+   v2 adds: slack-aware anchor replay, Anchor Rescue, the rule checker and
+   the optional AI recovery planner (Adaption, through tools/ai_server.py).
+   ===================================================================== */
 /* ---------------- 언어 ---------------- */
 const T = {
   ko: {
@@ -241,7 +304,27 @@ const T = {
     hh:'시간 ', mm:'분', min:'분', minShort:'분',
     edHint:'한 줄에 한 구간: <b>시작 제목 길이</b>. 예) <span class="kbd">09:30 개회식 10</span> · <span class="kbd">10:00 기조강연 30 고정</span> · <span class="kbd">13:00 점심 50 휴식</span><br>끝에 <b>고정</b>을 붙이면 정해진 시각에 못 박히고, <b>휴식</b>은 줄일 수 있는 구간이 됩니다.',
     monNextPrefix:'다음', monOwner:'담당',
-    sampleName:'2026 도시데이터 포럼 (연습용 프로그램)'
+    sampleName:'2026 도시데이터 포럼 (연습용 프로그램)',
+    /* v2 */
+    cAI:'AI 회복 플래너 (Adaption)',
+    aiIntro:'다음 고정 시각이나 정시 종료가 위태로우면 Adaption AI가 줄일 구간과 분을 고르고 사회자 안내 멘트까지 만듭니다. AI의 안은 이 앱의 규칙 검사기를 통과해야만 표시됩니다.',
+    aiBtn:'AI에게 회복안 묻기',
+    aiThinking:'AI가 회복안을 계산하는 중…',
+    aiNoNeed:'지금은 회복할 지연이 없습니다.',
+    aiOffline:'AI 플래너는 로컬 프록시(python3 tools/ai_server.py)로 열었을 때만 동작합니다. 지금은 위의 규칙 기반 제안을 쓰세요.',
+    aiBadgePass:'✓ 규칙 검증 통과', aiBadgeRepaired:'규칙으로 보정됨',
+    aiViol:'위반 {n}건', aiViolNone:'위반 없음',
+    aiAIcuts:'AI가 고른 회복안', aiAnnounce:'사회자 안내 멘트', aiCopy:'복사', aiCopied:'복사됨', aiNote:'진행자 메모',
+    aiUsage:'{model} · 토큰 {pt}+{ct} · 약 {cr} 크레딧 · {lat}초',
+    aiStale:'상황이 바뀌었습니다 — 다시 물어보세요',
+    aiImpossible:'남은 유연 구간으로는 {need}분을 확보할 수 없습니다(가능 {avail}분). AI도 불가로 판정했고 규칙 검사도 동의했습니다.',
+    aiImpossibleRepaired:'AI는 가능하다고 했지만 규칙 검사에서 불가로 보정했습니다. 남은 유연 구간 합계 {avail}분, 필요한 분 {need}분입니다.',
+    aiFallback:'부족한 {n}분은 규칙 기반 제안으로 보완했습니다.',
+    aiWhat:'AI에게 보내는 내용',
+    aiFeasibleLbl:'가능', aiInfeasibleLbl:'불가',
+    goalAnchor:'다음 고정 시각 {at} ‘{title}’까지 {need}분 부족합니다', goalEnd:'정시 종료({at})까지 {need}분 부족합니다',
+    waitTag:'여유 흡수', short:'부족', cutTag:'회복 후보',
+    restored:'이전에 기록한 진행 상황을 복원했습니다.'
   },
   en: {
     sub:'A run sheet that survives the delay',
@@ -271,11 +354,32 @@ const T = {
     hh:'h ', mm:'m', min:' min', minShort:' min',
     edHint:'One segment per line: <b>start title length</b>. e.g. <span class="kbd">09:30 Opening 10</span> · <span class="kbd">10:00 Keynote 30 anchor</span> · <span class="kbd">13:00 Lunch 50 break</span><br>End with <b>anchor</b> to pin a fixed start time, <b>break</b> to mark a segment that can give minutes back.',
     monNextPrefix:'Next', monOwner:'Owner',
-    sampleName:'City Data Forum 2026 (sample programme)'
+    sampleName:'City Data Forum 2026 (sample programme)',
+    /* v2 */
+    cAI:'AI recovery planner (Adaption)',
+    aiIntro:'When the next anchor or an on-time finish is at risk, the Adaption AI picks which flexible blocks give minutes back and drafts the host announcement. An AI plan appears only after it passes this app’s rule checker.',
+    aiBtn:'Ask the AI planner',
+    aiThinking:'The AI is working out a recovery…',
+    aiNoNeed:'No delay to recover right now.',
+    aiOffline:'The AI planner runs only when the app is served through the local proxy (python3 tools/ai_server.py). Use the rule-based plan above.',
+    aiBadgePass:'✓ passed rule check', aiBadgeRepaired:'repaired by rules',
+    aiViol:'{n} violation(s)', aiViolNone:'no violations',
+    aiAIcuts:'AI recovery plan', aiAnnounce:'Host announcement', aiCopy:'Copy', aiCopied:'Copied', aiNote:'Operator note',
+    aiUsage:'{model} · tokens {pt}+{ct} · ≈{cr} credits · {lat}s',
+    aiStale:'The sheet changed — ask again',
+    aiImpossible:'The remaining flexible blocks cannot cover {need} min (only {avail} min available). The AI said infeasible and the rule check agrees.',
+    aiImpossibleRepaired:'The AI claimed recovery, but the rule check marks it infeasible: flexible blocks total {avail} min against a need of {need} min.',
+    aiFallback:'Topped up {n} min with the rule-based plan.',
+    aiWhat:'What is sent to the AI',
+    aiFeasibleLbl:'feasible', aiInfeasibleLbl:'infeasible',
+    goalAnchor:'{need} min short of the anchor “{title}” at {at}', goalEnd:'{need} min short of finishing on time at {at}',
+    waitTag:'slack absorbs', short:'short', cutTag:'can give back',
+    restored:'Restored the progress recorded earlier.'
   }
 };
 let lang = (navigator.language || '').toLowerCase().startsWith('ko') ? 'ko' : 'en';
 const t = k => (T[lang][k] ?? T.ko[k] ?? k);
+const tf = (k, vars) => { let s = t(k); for (const a in vars) s = s.split('{'+a+'}').join(vars[a]); return s; };
 
 /* ---------------- 유틸 ---------------- */
 const $ = s => document.querySelector(s);
@@ -283,6 +387,8 @@ const pad = n => String(n).padStart(2,'0');
 const toMin = hhmm => { const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm||''); return m ? (+m[1])*60 + (+m[2]) : null; };
 const hhmm = min => { const m = Math.round(min); return pad(Math.floor(((m%1440)+1440)%1440/60)) + ':' + pad(((m%60)+60)%60); };
 const span = (m0) => { const m = Math.max(0, Math.round(m0)); return m>=60 ? `${Math.floor(m/60)}${t('hh')}${m%60?m%60+t('mm'):''}`.trim() : `${m}${t('min')}`; };
+function nowMinutes(){ if (window.__nowMin != null) return window.__nowMin; const n = new Date(); return n.getHours()*60 + n.getMinutes(); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
 /* ---------------- 샘플 ---------------- */
 const SAMPLE = {
@@ -324,6 +430,8 @@ const SAMPLE = {
 
 /* ---------------- 상태 ---------------- */
 let state = { name:'', start:'09:00', blocks:[], sel:null, hist:[], clockOn:true };
+let aiState = { status:'idle', goalKey:null, plan:null, validation:null, usage:null, model:null, latency:null, error:null, payload:null };
+const STORE_KEY = 'run-sheet-rescue-v2';
 
 /* ---------------- 파싱 ---------------- */
 function parseProgram(text, startStr){
@@ -351,99 +459,192 @@ function parseProgram(text, startStr){
       const cand = (after.includes('·') ? after.split('·').pop() : after).trim();
       if (/^[가-힣]{2,4}$/.test(cand) || /^[A-Z][a-z]+(?: [A-Z][a-z]+)?$/.test(cand)) owner = cand;
     }
-    out.push({ id:'b'+i, title, dur, owner, fixed, flex, fixedAt:null, actualStart:null, actualDur:null });
+    out.push({ id:'b'+i, title, dur, owner, fixed, flex, fixedAt: fixed ? start : null, actualStart:null, actualDur:null });
     cursor = start + dur;
   });
   return out;
 }
 
 /* ---------------- 계산 ---------------- */
+function maxCut(dur){ return Math.min(dur, Math.max(3, Math.round(dur * 0.4))); }
+
 function timeline(){
   let clock = toMin(state.start) ?? 540;
   const rows = [];
-  state.blocks.forEach(b => {
+  state.blocks.forEach((b, i) => {
     let planned = clock, wait = 0;
     if (b.fixed && b.fixedAt != null && b.fixedAt > planned){ wait = b.fixedAt - planned; planned = b.fixedAt; }
-    rows.push({ ...b, planned, wait, plannedEnd: planned + b.dur });
+    rows.push({ ...b, idx:i, planned, wait, plannedEnd: planned + b.dur });
     clock = planned + b.dur;
   });
   return rows;
 }
 
-function withLive(){
+/* Live replay with slack-aware anchors (v2).
+   - an unstarted anchor always starts at its booked time; arriving early -> waitLive (slack),
+     arriving late -> collision with shortfall = cur - fixedAt;
+   - the first deadline ahead (anchor collision, else end-of-programme overrun) is the goal;
+   - cuttable blocks: unstarted, flexible, not fixed, after the last started block and before the goal. */
+function analyze(){
+  let cur = toMin(state.start) ?? 540, carry = 0, delayNow = 0, liveIdx = -1, clashes = 0;
   const base = timeline();
-  let shift = 0, clash = 0;
-  const rows = base.map(r => {
-    let planned = r.planned + shift;
-    let plannedEnd = planned + r.dur;
-    let late = 0, isLive = false, isDone = false;
+  const rows = base.map((r, i) => {
+    const o = { ...r, clash:false, shortfall:0, waitLive:0, late:0, isLive:false, isDone:false, cuttable:false, maxCut:0 };
     if (r.actualStart != null){
-      late = r.actualStart - r.planned;
-      planned = r.actualStart;
       const dur = r.actualDur != null ? r.actualDur : r.dur;
-      plannedEnd = planned + dur;
-      isLive = r.actualDur == null;
-      isDone = r.actualDur != null;
-      shift = plannedEnd - (r.planned + r.dur);
+      const end = r.actualStart + dur;
+      o.plannedLive = r.actualStart; o.plannedEndLive = end;
+      o.late = r.actualStart - r.planned;
+      o.isLive = r.actualDur == null; o.isDone = r.actualDur != null;
+      if (r.fixed && r.fixedAt != null && Math.abs(r.actualStart - r.fixedAt) > 0.001){ o.clash = true; o.shortfall = r.actualStart - r.fixedAt; clashes++; }
+      carry = end - r.plannedEnd; liveIdx = i; delayNow = carry;
+    } else if (r.fixed && r.fixedAt != null){
+      o.plannedLive = r.fixedAt; o.plannedEndLive = r.fixedAt + r.dur;
+      if (cur > r.fixedAt + 0.001){ o.clash = true; o.shortfall = cur - r.fixedAt; clashes++; }
+      else o.waitLive = r.fixedAt - cur;
+      carry = Math.max(0, o.plannedEndLive - r.plannedEnd);
+    } else {
+      o.plannedLive = r.planned + carry; o.plannedEndLive = o.plannedLive + r.dur;
+      carry = o.plannedEndLive - r.plannedEnd;
     }
-    let clashHere = false;
-    if (r.fixed && r.fixedAt != null && r.actualStart != null && Math.abs(r.actualStart - r.fixedAt) > 0.001) clashHere = true;
-    if (r.fixed && r.fixedAt != null && r.actualStart == null && r.planned <= r.fixedAt + 0.001 && planned > r.fixedAt + 0.001) clashHere = true;
-    if (clashHere) clash++;
-    return { ...r, plannedLive: planned, plannedEndLive: plannedEnd, late, isLive, isDone, clashHere };
+    cur = o.plannedEndLive;
+    return o;
   });
-  return { rows, clash };
+
+  let goal = { kind:'none', need:0, idx:null, at:null, title:null, anchorId:null };
+  for (let i = 0; i < rows.length; i++){
+    const r = rows[i];
+    if (r.actualStart == null && r.clash){ goal = { kind:'anchor', need: Math.round(r.shortfall), idx:i, at: hhmm(r.fixedAt), title:r.title, anchorId:r.id }; break; }
+  }
+  if (goal.kind === 'none' && rows.length){
+    const last = rows[rows.length-1];
+    const over = last.plannedEndLive - last.plannedEnd;
+    if (over > 0.001) goal = { kind:'end', need: Math.round(over), idx: rows.length-1, at: hhmm(last.plannedEnd), title: last.title, anchorId:null };
+  }
+
+  const candidates = [];
+  if (goal.kind !== 'none'){
+    for (let i = 0; i < rows.length; i++){
+      const r = rows[i];
+      if (i <= liveIdx || i > goal.idx) continue;
+      if (r.actualStart != null || !r.flex || r.fixed) continue;
+      const mc = maxCut(r.dur); if (mc <= 0) continue;
+      r.cuttable = true; r.maxCut = mc; candidates.push({ id:r.id, title:r.title, owner:r.owner || '', max:mc });
+    }
+  }
+  let remaining = goal.need; const picks = [];
+  for (let k = candidates.length - 1; k >= 0 && remaining > 0; k--){
+    const c = candidates[k]; const take = Math.min(c.max, remaining);
+    picks.push({ ...c, take }); remaining -= take;
+  }
+  const available = candidates.reduce((s, c) => s + c.max, 0);
+  return { rows, clashes, delayNow: Math.round(delayNow), goal, candidates, picks, available, unresolved: Math.max(0, Math.round(remaining)) };
 }
 
-function currentDelay(rows){
-  let d = 0;
-  rows.forEach(r => {
-    if (r.actualStart != null) d = r.actualStart - r.planned;
-    if (r.actualDur != null) d = (r.plannedLive + r.actualDur) - r.plannedEnd;
+/* AI plan validator — mirrors validate_plan() in tools/planner.py */
+function validatePlan(plan, need, candidates){
+  const cand = {}; candidates.forEach(c => { cand[c.id] = c; });
+  const available = candidates.reduce((s, c) => s + c.max, 0);
+  const truthFeasible = available >= need;
+  const violations = []; let cuts = []; const seen = {}; let feasibleFlag = !!(plan && plan.feasible);
+  let rawCuts = plan && plan.cuts;
+  if (!Array.isArray(rawCuts)){ rawCuts = []; violations.push({ rule:'cuts_is_list', detail:'cuts missing or not a list' }); }
+  rawCuts.forEach(rc => {
+    if (!rc || typeof rc !== 'object'){ violations.push({ rule:'cut_is_object', detail:String(rc).slice(0,60) }); return; }
+    const cid = rc.id;
+    if (!cand[cid]){ violations.push({ rule:'only_cuttable_ids', detail: cid + ' is not a cuttable block' }); return; }
+    if (seen[cid]){ violations.push({ rule:'no_duplicate_ids', detail: cid + ' appears twice' }); return; }
+    seen[cid] = true;
+    let m = Math.round(Number(rc.minutes));
+    if (!isFinite(m)){ violations.push({ rule:'minutes_within_cap', detail: cid + ': minutes is not a number' }); return; }
+    if (m < 1){ violations.push({ rule:'minutes_within_cap', detail: cid + ': minutes=' + m + ' < 1' }); return; }
+    const cap = cand[cid].max;
+    if (m > cap){ violations.push({ rule:'minutes_within_cap', detail: cid + ': ' + m + ' > cap ' + cap }); m = cap; }
+    cuts.push({ id:cid, minutes:m, reason:String(rc.reason || '').slice(0,200) });
   });
-  return d;
+  let total = cuts.reduce((s, c) => s + c.minutes, 0);
+  const claimedFeasible = feasibleFlag;
+  if (truthFeasible){
+    if (!claimedFeasible){
+      violations.push({ rule:'feasible_flag_matches_budget', detail:'AI said feasible=false, budget says true' });
+    }
+    if (total > need){
+      violations.push({ rule:'no_overcut', detail:'cuts total ' + total + ' > need ' + need });
+      let excess = total - need;
+      for (let i = cuts.length - 1; i >= 0 && excess > 0; i--){ const take = Math.min(cuts[i].minutes, excess); cuts[i].minutes -= take; excess -= take; }
+      cuts = cuts.filter(c => c.minutes > 0);
+      total = cuts.reduce((s, c) => s + c.minutes, 0);
+    }
+    if (total < need){
+      violations.push({ rule:'sum_equals_need_when_feasible', detail:'cuts total ' + total + ' < need ' + need });
+      let remaining = need - total;
+      const used = {}; cuts.forEach(c => { used[c.id] = c.minutes; });
+      for (let k = candidates.length - 1; k >= 0 && remaining > 0; k--){
+        const c2 = candidates[k]; const left = c2.max - (used[c2.id] || 0);
+        if (left <= 0) continue;
+        const take = Math.min(left, remaining);
+        const ex = cuts.find(c => c.id === c2.id);
+        if (ex) ex.minutes += take; else cuts.push({ id:c2.id, minutes:take, reason:'' });
+        remaining -= take;
+      }
+      total = cuts.reduce((s, c) => s + c.minutes, 0);
+    }
+    feasibleFlag = true;
+  } else {
+    if (cuts.length || claimedFeasible){
+      violations.push({ rule:'feasible_flag_matches_budget', detail:'budget cannot cover the need — deterministic plan is do not claim recovery' });
+    }
+    cuts = []; total = 0; feasibleFlag = false;
+  }
+  return { status: violations.length ? 'repaired' : 'pass', feasible: feasibleFlag, cuts, violations,
+           recovered: truthFeasible ? total : 0, missing: truthFeasible ? Math.max(0, need - total) : Math.max(0, need - available),
+           need, available, truthFeasible };
 }
 
-function suggestCuts(rows){
-  const last = rows[rows.length-1];
-  if (!last) return { need:0, picks:[] };
-  const over = last.plannedEndLive - last.plannedEnd;
-  if (over <= 0) return { need:0, picks:[] };
-  const pool = rows.filter(r => r.actualStart == null && r.flex && !r.fixed)
-                   .map(r => ({ id:r.id, title:r.title, owner:r.owner, max: Math.max(3, Math.round(r.dur*0.4)) }))
-                   .filter(p => p.max > 0)
-                   .reverse();
-  let need = over, picks = [];
-  for (const p of pool){ if (need <= 0) break; const take = Math.min(p.max, need); picks.push({ ...p, take }); need -= take; }
-  return { need: over, picks, unresolved: Math.max(0, need) };
+/* ---------------- 저장/복원 ---------------- */
+function save(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({ ...state, lang, savedAt: Date.now() })); } catch(e){}
+}
+function restore(){
+  try {
+    const raw = localStorage.getItem(STORE_KEY); if (!raw) return false;
+    const s = JSON.parse(raw);
+    if (!s || !Array.isArray(s.blocks) || !s.blocks.length) return false;
+    state = { name:s.name || '—', start:s.start || '09:00', blocks:s.blocks, sel:s.sel ?? (s.blocks[0] && s.blocks[0].id) ?? null, hist:[], clockOn:s.clockOn !== false };
+    if (s.lang === 'ko' || s.lang === 'en') lang = s.lang;
+    state.blocks.forEach((b, i) => { b.id = 'b' + i; });
+    return true;
+  } catch(e){ return false; }
 }
 
 /* ---------------- 렌더 ---------------- */
 function render(){
-  const { rows, clash } = withLive();
-  const delay = currentDelay(rows);
+  const A = analyze();
+  const rows = A.rows;
   $('#stName').textContent = state.name;
-  $('#stDelayBox').className = 'stat ' + (delay > 0 ? 'warn' : 'good');
-  $('#stDelay').textContent = (delay>0?'+':'') + Math.round(delay) + t('minShort');
+  $('#stDelayBox').className = 'stat ' + (A.delayNow > 0 ? 'warn' : 'good');
+  $('#stDelay').textContent = (A.delayNow>0?'+':'') + Math.round(A.delayNow) + t('minShort');
   const end = rows.length ? rows[rows.length-1].plannedEndLive : null;
-  $('#stEnd').textContent = end ? hhmm(end) : '—';
-  $('#stClash').textContent = clash;
-  $('#stClash').parentElement.className = 'stat ' + (clash ? 'bad' : 'good');
+  $('#stEnd').textContent = end != null ? hhmm(end) : '—';
+  $('#stClash').textContent = A.clashes;
+  $('#stClash').parentElement.className = 'stat ' + (A.clashes ? 'bad' : 'good');
 
   const tb = $('#tbody'); tb.innerHTML = '';
   rows.forEach(r => {
     const tr = document.createElement('tr');
     tr.className = 'row' + (r.id===state.sel?' sel':'') + (r.isDone?' done':'') + (r.isLive?' live':'')
-                 + (r.late>0 && r.actualStart!=null?' late':'') + (r.clashHere?' clash':'');
+                 + (r.late>0 && r.actualStart!=null?' late':'') + (r.clash?' clash':'');
     tr.dataset.id = r.id;
     const timeCell = r.actualStart!=null
       ? `<div class="time"><b>${hhmm(r.plannedLive)}</b><br><span style="color:#6d7686">${t('plan')} ${hhmm(r.planned)}${r.late?` <span style="color:var(--warn)">+${Math.round(r.late)}</span>`:''}</span></div>`
-      : `<div class="time"><b>${hhmm(r.plannedLive)}</b>${r.wait>0?`<br><span style="color:#6d7686">${t('wait')} ${r.wait}${t('minShort')}</span>`:''}</div>`;
+      : `<div class="time"><b>${hhmm(r.plannedLive)}</b>${r.waitLive>0?`<br><span style="color:#6d7686">${t('wait')} ${Math.round(r.waitLive)}${t('minShort')}</span>`:''}${r.wait>0 && r.waitLive===0 && !r.clash?`<br><span style="color:#6d7686">${t('wait')} ${Math.round(r.wait)}${t('minShort')}</span>`:''}</div>`;
     const tags = [
       r.fixed?'<span class="tag fixed">'+t('fixed')+'</span>':'',
       r.flex?'<span class="tag flex">'+t('flex')+'</span>':'',
       r.isLive?'<span class="tag live">'+t('live')+'</span>':'',
-      r.clashHere?'<span class="tag clash">'+t('clash')+'</span>':''
+      r.waitLive>0?'<span class="tag wait">'+t('waitTag')+' · '+Math.round(r.waitLive)+t('minShort')+'</span>':'',
+      r.cuttable?'<span class="tag cut">'+t('cutTag')+' −'+r.maxCut+t('minShort')+'</span>':'',
+      r.clash?'<span class="tag clash">'+t('clash')+(r.shortfall>0?' · '+Math.round(r.shortfall)+t('minShort')+' '+t('short'):'')+'</span>':''
     ].join('');
     tr.innerHTML = `
       <td>${timeCell}</td>
@@ -472,18 +673,19 @@ function render(){
       </div>`;
   }
 
-  const sug = suggestCuts(rows);
   const sgb = $('#suggestBox');
-  if (!sug.need) sgb.innerHTML = '<span class="empty">'+t('noFix')+'</span>';
+  if (A.goal.kind === 'none') sgb.innerHTML = '<span class="empty">'+t('noFix')+'</span>';
   else {
-    const lis = sug.picks.map(p => `<li><div class="who">${esc(p.title)} <span style="color:var(--accent)">−${Math.round(p.take)}${t('minShort')}</span></div><div class="why">${t('cutMax')} ${p.max}${t('minShort')}${p.owner?' · '+t('ownerLbl')+' '+esc(p.owner):''}</div></li>`).join('');
+    const g = A.goal;
+    const gl = g.kind === 'anchor' ? tf('goalAnchor', { at:g.at, title:esc(g.title), need:g.need }) : tf('goalEnd', { at:g.at, need:g.need });
+    const lis = A.picks.map(p => `<li><div class="who">${esc(p.title)} <span style="color:var(--accent)">−${Math.round(p.take)}${t('minShort')}</span></div><div class="why">${t('cutMax')} ${p.max}${t('minShort')}${p.owner?' · '+t('ownerLbl')+' '+esc(p.owner):''}</div></li>`).join('');
     sgb.innerHTML = `
-      <div class="hint" style="margin-bottom:8px">${t('overrun')} <b style="color:var(--warn)">${Math.round(sug.need)}${t('minShort')}</b> ${t('lateSuffix')}</div>
+      <div class="hint" style="margin-bottom:8px">${gl}</div>
       <ul class="suggest">${lis || '<li class="empty">'+t('noFlex')+'</li>'}</ul>
-      ${sug.unresolved?`<div class="hint" style="margin-top:8px;color:var(--danger)">${Math.round(sug.unresolved)}${t('unres')}</div>`:''}`;
+      ${A.unresolved?`<div class="hint" style="margin-top:8px;color:var(--danger)">${A.unresolved}${t('unres')}</div>`:''}`;
   }
 
-  const now = new Date(); const nowMin = now.getHours()*60 + now.getMinutes();
+  const nowMin = nowMinutes();
   const s0 = rows.length ? rows[0].planned : 0;
   const s1 = rows.length ? rows[rows.length-1].plannedEndLive : 1;
   const pct = Math.max(0, Math.min(100, ((nowMin - s0) / Math.max(1,(s1 - s0))) * 100));
@@ -493,23 +695,24 @@ function render(){
     : t('clockOff');
 
   renderMonitor(rows);
+  renderAI(analyze());
+  save();
 }
-function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
 /* ---------------- 조작 ---------------- */
 function pushHist(){ state.hist.push(JSON.stringify(state.blocks)); if (state.hist.length>50) state.hist.shift(); }
 function undo(){ if (!state.hist.length) return; state.blocks = JSON.parse(state.hist.pop()); render(); }
 function markStart(id){
-  const now = new Date(); const mins = now.getHours()*60 + now.getMinutes();
-  const r = withLive().rows.find(x => x.id === id); if (!r) return;
+  const mins = nowMinutes();
+  const r = analyze().rows.find(x => x.id === id); if (!r) return;
   pushHist();
   const b = state.blocks.find(x => x.id === id);
   b.actualStart = mins; b.actualDur = null;
   state.sel = id; render();
 }
 function markEnd(id){
-  const now = new Date(); const mins = now.getHours()*60 + now.getMinutes();
-  const r = withLive().rows.find(x => x.id === id); if (!r) return;
+  const mins = nowMinutes();
+  const r = analyze().rows.find(x => x.id === id); if (!r) return;
   pushHist();
   const start = r.actualStart != null ? r.actualStart : r.plannedLive;
   const b = state.blocks.find(x => x.id === id);
@@ -518,7 +721,7 @@ function markEnd(id){
 }
 function addDelay(min){
   if (!state.sel) return;
-  const r = withLive().rows.find(x => x.id === state.sel); if (!r) return;
+  const r = analyze().rows.find(x => x.id === state.sel); if (!r) return;
   pushHist();
   const b = state.blocks.find(x => x.id === state.sel);
   const base = r.actualStart != null ? r.actualStart : r.plannedLive;
@@ -553,8 +756,6 @@ $('#edSave').addEventListener('click', () => {
   state.name = $('#edName').value.trim() || '—';
   state.start = $('#edStart').value || '09:00';
   state.blocks = parseProgram($('#edText').value, state.start);
-  const lines = $('#edText').value.split('\n').map(l=>l.trim()).filter(Boolean);
-  state.blocks.forEach((b,i) => { const m=/^(\d{1,2}:\d{2})/.exec(lines[i]||''); if (b.fixed && m) b.fixedAt = toMin(m[1]); });
   state.sel = state.blocks[0] ? state.blocks[0].id : null;
   state.hist = [];
   $('#modalEdit').classList.remove('on'); render();
@@ -563,7 +764,7 @@ $('#btnSample').addEventListener('click', loadSample);
 
 /* 인쇄 */
 $('#btnPrint').addEventListener('click', () => {
-  const rows = withLive().rows;
+  const rows = analyze().rows;
   const w = window.open('', '_blank'); if (!w) return;
   const body = rows.map(r => `<tr><td>${hhmm(r.planned)}</td><td>${hhmm(r.plannedEnd)}</td><td>${esc(r.title)}</td><td>${esc(r.owner||'')}</td><td>${r.fixed?t('fixed'):(r.flex?t('flexType'):'')}</td></tr>`).join('');
   w.document.write(`<meta charset="utf-8"><title>${esc(state.name)}</title>
@@ -579,10 +780,11 @@ $('#btnPrint').addEventListener('click', () => {
 /* 모니터 */
 $('#btnMonitor').addEventListener('click', () => $('#monitor').classList.add('on'));
 $('#monClose').addEventListener('click', () => $('#monitor').classList.remove('on'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#modalEdit').classList.remove('on'); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#monitor').classList.remove('on'); });
 function renderMonitor(rows){
   if (!rows.length) return;
-  const now = new Date(); const m = now.getHours()*60 + now.getMinutes();
+  const m = nowMinutes();
   const cur = rows.find(r => r.actualStart != null && r.actualDur == null)
            || rows.find(r => m >= r.plannedLive && m < r.plannedEndLive) || rows[rows.length-1];
   const next = rows[rows.indexOf(cur)+1];
@@ -605,29 +807,127 @@ $('#btnAbout').addEventListener('click', () => {
        <h2>무엇을 하나</h2><ul>
        <li>프로그램을 붙여넣으면 시작 시각과 길이로 큐시트를 만듭니다.</li>
        <li>현장에서 구간의 실제 시작·종료를 기록하면 뒤 구간이 그만큼 밀립니다.</li>
-       <li>‘고정’ 구간은 정해진 시각에 못 박히고, 지연이 앞 여유를 넘으면 충돌로 표시합니다.</li>
-       <li>줄일 수 있는 구간(휴식·이동·Q&amp;A)에서 몇 분씩 덜어낼지 제안합니다.</li>
-       <li>인쇄용 큐시트 1장과 현장 모니터(현재·다음 구간)를 제공합니다.</li></ul>
-       <h2>첫 테스트에서 바뀐 것</h2><ul>
-       <li>처음엔 남은 구간을 일괄로 밀었는데 실제 행사에서 고정 시각이 깨졌습니다 → 고정 구간이 여유를 흡수하도록 계산을 바꿨습니다.</li>
-       <li>진행자가 ‘몇 분 밀렸는지’를 세고 있었습니다 → 구간 시작 버튼 하나로 자동 계산되게 했습니다.</li>
-       <li>만회안이 ‘빨리 하세요’뿐이었습니다 → 줄일 수 있는 구간을 분 단위로 제안합니다.</li></ul>`
+       <li>‘고정’ 구간은 정해진 시각에 못 박히고, 그 앞의 여유(대기)는 지연을 흡수합니다. 여유를 넘는 지연은 ‘N분 부족’ 충돌로 표시하고, 그 앞의 유연 구간에서 몇 분을 줄이면 고정 시각을 지킬 수 있는지 이름과 분까지 제안합니다.</li>
+       <li>인쇄용 큐시트 1장과 현장 모니터(현재·다음 구간)를 제공합니다.</li>
+       <li>(v2) AI 회복 플래너: Adaption의 AI가 줄일 구간과 사회자 안내 멘트를 만들고, 앱의 규칙 검사기가 고정 구간·상한·합계를 확인합니다. AI 없이도 모든 계산이 오프라인으로 동작합니다.</li></ul>
+       <h2>첫 테스트에서 바뀐 것 (v1 → v2)</h2><ul>
+       <li>v1은 고정 구간 앞 여유(대기)를 계산에는 넣었지만 실제 지연을 흘려보낼 때 반영하지 않았습니다 → v2는 여유가 지연을 흡수하고, 넘치는 만큼만 ‘부족’으로 남깁니다.</li>
+       <li>v1의 만회 제안은 ‘정시 종료’만 봤습니다 → v2는 먼저 다음 고정 시각을 지키는 ‘고정 시각 구출’을 제안합니다.</li>
+       <li>v2는 새로고침해도 기록을 잃지 않도록 진행 상황을 이 기기에 저장합니다.</li>
+       <li>v2는 AI가 고른 안을 그대로 믿지 않습니다. 규칙 검사가 위반(고정 구간 절단, 상한 초과, 합계 부족 등)을 찾으면 보정하거나 버립니다.</li></ul>`
     : `<h1>Run Sheet Rescue</h1><p class="m">Three minutes late and the printed run sheet is already wrong. This tool takes that three minutes as input and recomputes the rest of the day: what shifts, which fixed-time anchor is at risk, and how many minutes to cut from where.</p>
        <h2>What it does</h2><ul>
        <li>Paste a programme; it becomes a timed run sheet.</li>
        <li>Mark the real start of each segment in the room; everything downstream reflows.</li>
-       <li>Blocks marked <b>anchor</b> stay at their booked time — delay is absorbed by slack, and flagged as a collision when it is not.</li>
-       <li>Recovery suggestions name the flexible blocks (breaks, movement, Q&amp;A) and the minutes each can give back.</li>
-       <li>A one-page print sheet and a stage monitor (current and next segment).</li></ul>
-       <h2>What changed after the first test</h2><ul>
-       <li>v1 shifted every remaining block uniformly — a real 16-segment programme pushed an immovable keynote. Anchors now absorb and flag.</li>
-       <li>Operators were still counting minutes by hand → a single start tap derives the delay.</li>
-       <li>“Speed up” is not a plan → the tool now names which blocks give minutes back.</li></ul>`;
+       <li>Blocks marked <b>anchor</b> stay at their booked time; slack before an anchor absorbs delay, and what is left over becomes a collision with a shortfall (“5 min short”), with a concrete list of flexible blocks that can give those minutes back.</li>
+       <li>A one-page print sheet and a stage monitor (current and next segment).</li>
+       <li>(v2) AI recovery planner: Adaption’s AI chooses the cuts and drafts the host announcement; the app’s rule checker verifies anchors, caps and totals. Everything still works offline without the AI.</li></ul>
+       <h2>What changed after the first test (v1 → v2)</h2><ul>
+       <li>v1 computed slack before an anchor but did not let it absorb the live delay → v2 lets slack absorb it and flags only the excess as a shortfall.</li>
+       <li>v1’s recovery only looked at the on-time finish → v2 first rescues the next anchor.</li>
+       <li>v2 keeps the day’s progress on the device, so a refresh mid-event loses nothing.</li>
+       <li>v2 does not trust the AI blindly: the rule checker repairs or discards a plan that breaks anchors, caps or totals.</li></ul>`;
   w.document.write(`<meta charset="utf-8"><title>Run Sheet Rescue</title>
   <style>body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;max-width:720px;margin:40px auto;padding:0 20px;line-height:1.65;color:#15181d}
   h1{font-size:22px} h2{font-size:15px;margin-top:26px} .m{color:#666;font-size:13px} ul{padding-left:18px}</style>` + html);
   w.document.close();
 });
+
+/* =====================================================================
+   AI 회복 플래너 (Adaption) — AI proposes, the app's rules verify
+   ===================================================================== */
+function buildAIPayload(A){
+  return {
+    lang, event: state.name, now: hhmm(nowMinutes()), start: state.start,
+    goal: { kind: A.goal.kind, needMin: A.goal.need, at: A.goal.at, title: A.goal.title },
+    segments: A.rows.map(r => ({
+      id:r.id, title:r.title, owner:r.owner||'', dur:r.dur, start:hhmm(r.plannedLive), end:hhmm(r.plannedEndLive),
+      fixed:!!r.fixed, flex:!!r.flex, started:r.actualStart!=null, cuttable:!!r.cuttable, maxCut:r.maxCut||0
+    }))
+  };
+}
+function goalKeyOf(A){ return [A.goal.kind, A.goal.need, A.goal.idx, A.goal.at, A.candidates.map(c => c.id + ':' + c.max).join(',')].join('|'); }
+
+async function askAI(){
+  const A = analyze();
+  if (A.goal.kind === 'none' || A.goal.need <= 0){ aiState = { status:'none', goalKey: goalKeyOf(A) }; renderAI(A); return; }
+  const payload = buildAIPayload(A);
+  aiState = { status:'loading', goalKey: goalKeyOf(A), payload };
+  renderAI(A);
+  try {
+    const res = await fetch('/api/recovery-plan', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(payload) });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    const v = validatePlan(data.plan, payload.goal.needMin, A.candidates);
+    aiState = { status:'done', goalKey: goalKeyOf(A), payload, plan:data.plan, raw:data.raw || null, validation:v,
+                usage:data.usage || null, model:data.model || '', latency:data.latency_s ?? null };
+  } catch(err){
+    aiState = { status:'offline', goalKey: goalKeyOf(A), payload, error: String((err && err.message) || err) };
+  }
+  renderAI(analyze());
+}
+
+function renderAI(A){
+  const box = $('#aiBox'); if (!box) return;
+  const pre = $('#aiPayloadPre');
+  if (pre) pre.textContent = JSON.stringify(aiState.payload || buildAIPayload(A), null, 1);
+  const btn = $('#btnAI');
+  if (btn) btn.disabled = (aiState.status === 'loading');
+
+  if (aiState.status === 'idle'){ box.innerHTML = ''; return; }
+  if (aiState.status === 'none'){ box.innerHTML = '<div class="empty">' + esc(t('aiNoNeed')) + '</div>'; return; }
+  if (aiState.status === 'loading'){ box.innerHTML = '<div class="empty">' + esc(t('aiThinking')) + '</div>'; return; }
+  if (aiState.status === 'offline'){
+    box.innerHTML = '<div class="empty">' + esc(t('aiOffline')) + '</div><div class="usage">' + esc(aiState.error || '') + '</div>';
+    return;
+  }
+  if (aiState.status !== 'done'){ box.innerHTML = ''; return; }
+
+  const v = aiState.validation, plan = aiState.plan || {}, curKey = goalKeyOf(A);
+  const stale = aiState.goalKey !== curKey;
+  const titleOf = id => { const r = A.rows.find(x => x.id === id); return r ? r.title : id; };
+  let html = '';
+  const badge = v.status === 'pass' ? '<span class="badge ok">' + esc(t('aiBadgePass')) + '</span>'
+              : '<span class="badge warn">' + esc(t('aiBadgeRepaired')) + ' · ' + tf('aiViol', { n: v.violations.length }) + '</span>';
+  html += '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' + badge + '</div>';
+
+  if (!v.feasible){
+    const aiClaimed = !!(plan && plan.feasible);
+    html += '<div class="hint" style="color:var(--warn)">' + esc(aiClaimed ? tf('aiImpossibleRepaired', { need:v.need, avail:v.available }) : tf('aiImpossible', { need:v.need, avail:v.available })) + '</div>';
+  } else {
+    const lis = v.cuts.map(c => {
+      const rc = (plan.cuts || []).find(x => x && x.id === c.id) || {};
+      return `<div class="aicut"><div class="who">${esc(titleOf(c.id))} <span style="color:var(--accent)">−${c.minutes}${t('minShort')}</span></div>${rc.reason ? `<div class="why">${esc(rc.reason)}</div>` : ''}</div>`;
+    }).join('');
+    html += '<div class="hint">' + esc(t('aiAIcuts')) + '</div>' + lis;
+    if (plan.feasible === false) html += '<div class="hint">' + esc(t('aiFallback').replace('{n}', v.need)) + '</div>';
+    const ann = String(plan.announcement || '').trim();
+    if (ann){
+      html += `<div class="announce"><div class="lbl"><span>${esc(t('aiAnnounce'))}</span><button class="copybtn" id="btnCopyAnn">${esc(t('aiCopy'))}</button></div><div id="annText">${esc(ann)}</div></div>`;
+    }
+    if (plan.note) html += '<div class="hint">' + esc(t('aiNote')) + ': ' + esc(plan.note) + '</div>';
+  }
+  if (v.violations.length){
+    html += '<ul class="viol">' + v.violations.map(x => '<li>' + esc(x.rule) + ': ' + esc(x.detail) + '</li>').join('') + '</ul>';
+  }
+  if (stale) html += '<div><span class="tag stale">' + esc(t('aiStale')) + '</span></div>';
+  if (aiState.usage){
+    const u = aiState.usage;
+    html += '<div class="usage">' + esc(tf('aiUsage', { model: aiState.model, pt: u.prompt_tokens, ct: u.completion_tokens, cr: u.estimated_credits, lat: aiState.latency ?? '—' })) + '</div>';
+  }
+  box.innerHTML = html;
+  const cp = $('#btnCopyAnn');
+  if (cp) cp.addEventListener('click', async () => {
+    const text = String(plan.announcement || '');
+    try { await navigator.clipboard.writeText(text); } catch(e){
+      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch(e2){} document.body.removeChild(ta);
+    }
+    cp.textContent = t('aiCopied'); setTimeout(() => { const el = $('#btnCopyAnn'); if (el) el.textContent = t('aiCopy'); }, 1500);
+  });
+}
+$('#btnAI').addEventListener('click', askAI);
 
 /* 언어 적용 */
 function applyLang(){
@@ -649,15 +949,27 @@ function loadSample(){
   const s = SAMPLE[lang];
   state.name = s.name; state.start = s.start;
   state.blocks = parseProgram(s.text, s.start);
-  const lines = s.text.split('\n');
-  state.blocks.forEach((b,i) => { const m=/^(\d{1,2}:\d{2})/.exec(lines[i]); if (b.fixed && m) b.fixedAt = toMin(m[1]); });
   state.sel = state.blocks[1] ? state.blocks[1].id : null;
   state.hist = [];
+  aiState = { status:'idle', goalKey:null, plan:null, validation:null, usage:null, model:null, latency:null, error:null, payload:null };
   render();
 }
-loadSample();
-applyLang();
-setInterval(() => { if (state.clockOn) render(); }, 30000);
+
+/* test/automation hook */
+window.RSR = {
+  analyze, timeline, parseProgram, validatePlan, maxCut, buildAIPayload, goalKeyOf,
+  get state(){ return state; }, get aiState(){ return aiState; }, askAI, render, loadSample,
+  setProgram(name, start, text){ state.name = name; state.start = start; state.blocks = parseProgram(text, start); state.sel = state.blocks[0] ? state.blocks[0].id : null; state.hist = []; render(); },
+  loadScenario(name, start, text, marks){ state.name = name; state.start = start; state.blocks = parseProgram(text, start); (marks || []).forEach(m => { const b = state.blocks.find(x => x.id === m.id); if (b){ b.actualStart = toMin(m.start); b.actualDur = m.end ? (toMin(m.end) - toMin(m.start)) : null; } }); state.sel = null; state.hist = []; aiState = { status:'idle', goalKey:null, plan:null, validation:null, usage:null, model:null, latency:null, error:null, payload:null }; render(); },
+  markStart, markEnd, addDelay, undo, toMin, hhmm
+};
+
+(function boot(){
+  const restored = restore();
+  if (!restored) loadSample();
+  applyLang();
+  setInterval(() => { if (state.clockOn) render(); }, 30000);
+})();
 </script>
 </body>
 </html>
